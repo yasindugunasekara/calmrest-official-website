@@ -1,11 +1,19 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/((?!api/|robots\\.txt$|sitemap\\.xml$).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/(login|register|forgot-password|reset-password|profile|book|write-review|404|admin|dashboard|api)(/.*)?",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [

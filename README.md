@@ -23,6 +23,14 @@ MongoDB must support transactions: use Atlas or a replica set. Reservation creat
 - Each application: `npm audit --omit=dev`. Production dependencies had no reported vulnerabilities at release validation. Some development tooling dependencies still have moderate advisories; avoid exposing development servers publicly and review upstream updates.
 - GitHub Actions runs these checks for main pushes and pull requests.
 
+## Search indexing
+
+The guest site's `/sitemap.xml` is served by `frontend/api/sitemap.js` through a Vercel rewrite. It includes the seven main public pages and every room returned by the public `/api/rooms` catalogue, using `/rooms/:id` URLs. The function uses the frontend project's `VITE_API_BASE_URL` environment variable (or the existing production API URL by default), with an eight-second timeout and one-hour CDN cache. It returns an uncached 503 during catalogue failures so crawlers retry instead of receiving an incomplete sitemap. Run `vercel dev` to exercise this function locally; plain `vite` only serves the React app.
+
+The guest `robots.txt` advertises the sitemap. Authentication, account, booking, review submission, and admin paths receive `X-Robots-Tag: noindex` in the guest deployment. React navigation also updates the robots meta tag for private and unknown routes. The separate admin deployment has a noindex header on every response and a matching HTML meta tag. The API has noindex headers in Express and Vercel configuration. Crawling remains allowed so search engines can read these directives. These rules prevent indexing by compliant search engines; sensitive API operations still require authentication and the administrator role. They do not conceal endpoint addresses or replace authorization.
+
+Deploy the frontend, dashboard, and backend changes to activate their respective rules. Submit `https://www.calmrestmidigama.com/sitemap.xml` to Google Search Console after deployment; inclusion in a sitemap does not guarantee indexing or search rankings.
+
 ## Authentication and operations
 
 Public registration always creates guests. Only an existing authenticated administrator may call `POST /api/users/admin`. Google sign-in requires a signed Firebase ID token, verified against Google's keys, project audience, issuer, expiration and provider; supplied email addresses alone cannot sign in. Existing local accounts are never implicitly linked to Google identities. JWT authorization looks up the current account and role; logout revokes previously issued tokens for that account. Configure a random JWT secret of at least 32 characters. Password recovery uses 15-minute hashed single-use tokens; successful reset revokes existing sessions. Configure `FRONTEND_URL` if password reset links should target a different public site.

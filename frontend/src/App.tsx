@@ -30,6 +30,19 @@ function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   useEffect(() => {
+    const path = location.pathname.toLowerCase().replace(/\/+$/, "") || "/";
+    const publicPage = ["/", "/rooms", "/about", "/services", "/location", "/testimonials", "/contact"].includes(path)
+      || /^\/rooms\/[a-f0-9]{24}$/.test(path);
+    let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.name = "robots";
+      document.head.appendChild(robots);
+    }
+    robots.content = publicPage ? "index, follow" : "noindex, nofollow, noarchive";
+  }, [location.pathname]);
+
+  useEffect(() => {
     ReactGA.send({ hitType: "pageview", page: location.pathname });
   }, [location.pathname]);
 

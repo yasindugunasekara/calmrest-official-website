@@ -3,6 +3,9 @@ const {rateLimit}=require('express-rate-limit');
 const connectDB=require('./config/db');
 const app=express();
 app.disable('x-powered-by');app.set('trust proxy',1);
+// Search exclusion is separate from the auth/role checks on private routes.
+app.use((req,res,next)=>{res.set('X-Robots-Tag','noindex, nofollow, noarchive');next();});
+app.get('/robots.txt',(req,res)=>res.type('text/plain').send('User-agent: *\nAllow: /\n'));
 app.use(helmet());app.use(compression());
 const origins=(process.env.ALLOWED_ORIGINS || 'http://localhost:5173,http://localhost:5174').split(',').map(x=>x.trim()).filter(Boolean);
 app.use(cors({origin(origin,cb){cb(null,!origin || origins.includes(origin));},methods:['GET','POST','PUT','PATCH','DELETE'],allowedHeaders:['Content-Type','Authorization','Idempotency-Key']}));
