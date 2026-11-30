@@ -1,3 +1,4 @@
+import { bookingUrl } from "../../seo/booking.js";
 import type { Room } from "../types";
 import { imageUrl } from "../lib/images";
 import { API_BASE_URL, apiFetch } from "../lib/api";
@@ -126,14 +127,14 @@ const Home = () => {
             {t("heroSubtitle")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/book"
+            <a href={bookingUrl} referrerPolicy="no-referrer"
               className="bg-gold text-white px-10 sm:px-14 py-3 sm:py-4 text-base sm:text-lg font-medium hover:bg-opacity-90 rounded transition-transform duration-300 hover:scale-105"
               onClick={() => {
-                trackEvent('cta_click', { button_name: 'Hero Book Now', target_url: '/book' });
+                trackEvent('cta_click', { button_name: 'Hero Book Now', target_url: bookingUrl });
               }}
             >
               {t("bookNow")}
-            </Link>
+            </a>
             <Link to="/rooms"
               className="border-2 border-white text-white px-10 sm:px-14 py-3 sm:py-4 text-base sm:text-lg font-medium hover:bg-white hover:text-navy transition-all rounded"
             >
@@ -224,9 +225,6 @@ const Home = () => {
                         </span>
                       </div>
                     )}
-                    <div className="absolute top-4 right-4 bg-gold text-white px-3.5 py-1.5 rounded font-semibold shadow-md text-sm">
-                      ${room.price}/night
-                    </div>
                     <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-sm text-white px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide shadow-sm">
                       {room.category || "Standard"}
                     </div>
@@ -281,16 +279,15 @@ const Home = () => {
 
                     {/* Book & Details buttons */}
                     <div className="flex space-x-3 mt-4">
-                      <button
-                        className="flex-1 bg-navy text-white py-2 px-4 rounded hover:bg-gold hover:text-navy transition-all duration-300 font-semibold text-xs uppercase tracking-wider"
+                      <a href={bookingUrl} referrerPolicy="no-referrer"
+                        className="text-center flex-1 bg-navy text-white py-2 px-4 rounded hover:bg-gold hover:text-navy transition-all duration-300 font-semibold text-xs uppercase tracking-wider"
                         onClick={(e) => {
                           e.stopPropagation();
-                          trackEvent('cta_click', { button_name: 'Room Card Book Now', room_name: room.name });
-                          navigate(`/book?room=${room._id}`);
+                          trackEvent('cta_click', { button_name: 'Room Card Book Now', room_name: room.name, target_url: bookingUrl });
                         }}
                       >
-                        Book Now
-                      </button>
+                        Book on Booking.com
+                      </a>
                       <Link
                       to={roomHref(room._id)}
                       aria-label={"View details for " + room.name}

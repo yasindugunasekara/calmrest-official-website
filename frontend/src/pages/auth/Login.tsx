@@ -41,7 +41,7 @@ const Login = () => {
         localStorage.setItem("token", data.token);
 
         setTimeout(() => {
-          navigate(sessionStorage.getItem("bookingReturn") || "/book");
+          navigate("/profile");
         }, 1200);
       } else {
         setSuccess(false);
@@ -79,7 +79,7 @@ const Login = () => {
     const data = await res.json();
     localStorage.setItem("user", JSON.stringify(data.user));
     localStorage.setItem("token", data.token);
-    navigate(sessionStorage.getItem("bookingReturn") || "/book");
+    navigate("/profile");
   } catch (err: unknown) {
     console.error("Google login failed:", err);
     notify("Google login failed: " + (err instanceof Error ? err.message : "Please try again"));

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { bookingUrl, escapeHtml, pageHead } from '../seo/site.js';
+import { bookingHref, bookingUrl } from '../seo/booking.js';
+import { escapeHtml, pageHead } from '../seo/site.js';
 
 export default async function handler(req, res) {
   if (!['GET', 'HEAD'].includes(req.method)) {
@@ -33,7 +34,8 @@ export default async function handler(req, res) {
       return send(200, pageHead(path), `<h1>Rooms at Calm Rest Midigama</h1><p>Compare rooms and check your travel dates.</p><ul>${links.join('')}</ul><p><a href="${bookingUrl}" referrerpolicy="no-referrer">Book on Booking.com</a></p><a href="/location">Find the hotel</a>`);
     }
     if (data._id !== id.toLowerCase() || !data.name) throw new Error('Invalid room');
-    return send(200, pageHead('/rooms/' + data._id, data), `<h1>${escapeHtml(data.name)}</h1><p>${escapeHtml(data.description || '')}</p><a href="/book?room=${data._id}">Book this room</a> · <a href="/rooms">Compare rooms at Calm Rest Midigama</a>`);
+    const partnerHref = escapeHtml(bookingHref(req.query.checkIn, req.query.checkOut));
+    return send(200, pageHead('/rooms/' + data._id, data), `<h1>${escapeHtml(data.name)}</h1><p>${escapeHtml(data.description || '')}</p><a href="${partnerHref}" referrerpolicy="no-referrer">Book on Booking.com</a> · <a href="/rooms">Compare rooms at Calm Rest Midigama</a>`);
   } catch {
     res.setHeader('Retry-After', '60');
     return send(503, '<title data-seo>Rooms temporarily unavailable | Calm Rest</title>', '<h1>Room information is temporarily unavailable</h1><a href="/contact">Contact Calm Rest</a>');

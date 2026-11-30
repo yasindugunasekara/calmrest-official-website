@@ -1,3 +1,4 @@
+import { bookingUrl, bookingHref } from "../../seo/booking.js";
 import { updateHead } from "../../seo/site.js";
 import {imageUrl} from "../lib/images";
 import { API_BASE_URL, apiFetch } from "../lib/api";
@@ -14,7 +15,6 @@ import {
   Users,
   Maximize,
   ShieldCheck,
-  Clock,
   ArrowLeft,
   Check,
   Wind,
@@ -45,7 +45,6 @@ type Room = {
   image: string;
   bed: string;
   price: number;
-  discountPrice?: number;
   amenities: string[];
   features: Feature[];
   images?: string[];
@@ -116,7 +115,8 @@ const featureIconMap: Record<string, React.ReactNode> = {
 
 function RoomContent({ id }: { id: string }) {
   const navigate = useNavigate();
-  const [params]=useSearchParams();
+  const [params] = useSearchParams();
+  const partnerHref = bookingHref(params.get("checkIn"), params.get("checkOut"));
   const [room, setRoom] = useState<Room | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -381,70 +381,25 @@ function RoomContent({ id }: { id: string }) {
           </div>
 
           {/* Right Column: Sticky Pricing/Booking widget */}
-          <div className="lg:col-span-1 lg:sticky lg:top-24 self-start">
+          <div className="hidden self-start lg:sticky lg:top-24 lg:col-span-1 lg:block">
             <div className="bg-white rounded-2xl border-0 md:border border-gray-100 shadow-lg p-6 md:p-8 space-y-6">
 
               {/* Card Header Title */}
               <div className="border-b border-gray-100 pb-4">
-                <h3 className="text-lg font-serif font-bold text-navy">Reserve Accommodation</h3>
-                <p className="text-gray-400 text-xs mt-0.5">Quick secure reservation</p>
-              </div>
-
-              {/* Pricing Section */}
-              <div>
-                <span className="text-[10px] text-gray-400 block mb-1 uppercase tracking-wider font-bold">Price Details</span>
-                <div className="flex items-baseline">
-                  {room.discountPrice ? (
-                    <>
-                      <span className="text-3xl sm:text-4.5xl font-serif font-bold text-gold mr-2.5">
-                        ${room.discountPrice}
-                      </span>
-                      <span className="line-through text-gray-400 text-lg">
-                        ${room.price}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-3xl sm:text-4.5xl font-serif font-bold text-gold">
-                      ${room.price}
-                    </span>
-                  )}
-                  <span className="text-gray-500 text-sm ml-1.5 font-medium">/ night</span>
-                </div>
+                <h3 className="text-lg font-serif font-bold text-navy">Reserve your stay</h3>
               </div>
 
               {/* Core CTA Button */}
-              <button
-                className="w-full bg-gold hover:bg-opacity-95 text-white py-4 rounded-xl transition-all duration-300 font-bold uppercase tracking-wider text-xs sm:text-sm shadow-md shadow-gold/25 hover:-translate-y-0.5 focus:outline-none"
+              <a href={partnerHref} referrerPolicy="no-referrer"
+                className="block text-center w-full bg-gold hover:bg-opacity-95 text-white py-4 rounded-xl transition-all duration-300 font-bold uppercase tracking-wider text-xs sm:text-sm shadow-md shadow-gold/25 hover:-translate-y-0.5 focus:outline-none"
                 onClick={() => {
-                  trackEvent("cta_click", { button_name: "Room Details Book", room_name: room.name });
-                  navigate(`/book?room=${room._id}&checkIn=${params.get("checkIn") || ""}&checkOut=${params.get("checkOut") || ""}`);
+                  trackEvent("cta_click", { button_name: "Room Details Book", room_name: room.name, target_url: bookingUrl });
                 }}
               >
-                Book Your Stay
-              </button>
+                Book on Booking.com
+              </a>
 
-              {/* Benefits checklist */}
-              <div className="space-y-3 pt-2 text-xs sm:text-sm">
-                <div className="flex items-center space-x-2.5 text-gray-600">
-                  <Check size={16} className="text-green-600 flex-shrink-0" />
-                  <span>Free high-speed WiFi included</span>
-                </div>
-                <div className="flex items-center space-x-2.5 text-gray-600">
-                  <Check size={16} className="text-green-600 flex-shrink-0" />
-                  <span>Book directly with Calm Rest</span>
-                </div>
-                <div className="flex items-center space-x-2.5 text-gray-600">
-                  <Check size={16} className="text-green-600 flex-shrink-0" />
-                  <span>Zero booking or credit card fees</span>
-                </div>
-              </div>
-
-              {/* Schedule time check details */}
-              <div className="pt-5 border-t border-gray-100 flex items-center justify-center space-x-2 text-[11px] text-gray-400 font-semibold uppercase tracking-wider">
-                <Clock size={14} className="text-gold flex-shrink-0" />
-                <span>Check-in: 2PM | Check-out: 12PM</span>
-              </div>
-
+              <p className="text-sm text-gray-600">Check current rates and policies and choose your room on Booking.com.</p>
             </div>
           </div>
 
@@ -454,25 +409,15 @@ function RoomContent({ id }: { id: string }) {
 
       {/* Mobile Fixed Bottom Action Bar */}
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 p-4 flex items-center justify-between z-40 lg:hidden shadow-[0_-5px_20px_rgba(0,0,0,0.06)]">
-        <div>
-          <span className="text-gray-400 text-[10px] block uppercase tracking-wider font-bold">Nightly Rate</span>
-          <div className="flex items-baseline">
-            <span className="text-2xl font-serif font-bold text-gold">
-              ${room.discountPrice ?? room.price}
-            </span>
-            <span className="text-gray-500 text-xs ml-1">/ night</span>
-          </div>
-        </div>
-
-        <button
-          className="bg-gold text-white px-8 py-3 rounded-xl hover:bg-opacity-95 font-bold text-sm shadow-md active:scale-95 transition-transform"
+        <span className="text-sm font-semibold text-navy">Check rates</span>
+        <a href={partnerHref} referrerPolicy="no-referrer"
+          className="text-center bg-gold text-white px-8 py-3 rounded-xl hover:bg-opacity-95 font-bold text-sm shadow-md active:scale-95 transition-transform"
           onClick={() => {
-            trackEvent("cta_click", { button_name: "Room Details Book Mobile", room_name: room.name });
-            navigate(`/book?room=${room._id}&checkIn=${params.get("checkIn") || ""}&checkOut=${params.get("checkOut") || ""}`);
+            trackEvent("cta_click", { button_name: "Room Details Book Mobile", room_name: room.name, target_url: bookingUrl });
           }}
         >
-          Book Now
-        </button>
+          Book on Booking.com
+        </a>
       </div>
 
       {/* Fullscreen Gallery Modal popup */}

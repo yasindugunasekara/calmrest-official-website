@@ -1,8 +1,9 @@
+import { bookingUrl } from './booking.js';
+
 export const origin = 'https://www.calmrestmidigama.com';
 export const email = 'calmrestmidigama2017@gmail.com';
-export const bookingUrl = 'https://www.booking.com/hotel/lk/the-calm-rest.html';
 export const pages = new Map([
-  ['/', ['Calm Rest Hotel in Midigama, Ahangama, Sri Lanka', 'Stay near Midigama Beach at Calm Rest. Browse rooms, find directions and check rates directly or on Booking.com.']],
+  ['/', ['Calm Rest Hotel in Midigama, Ahangama, Sri Lanka', 'Stay near Midigama Beach at Calm Rest. Browse rooms, find directions and check rates and availability on Booking.com.']],
   ['/rooms', ['Rooms at Calm Rest Midigama | Check Availability', 'Explore rooms at Calm Rest in Midigama. View room details and check availability for your arrival and departure dates.']],
   ['/location', ['Directions to Calm Rest Hotel | Midigama, Ahangama', 'Find Calm Rest in Midigama, Ahangama, Sri Lanka. Open the property map or contact the hotel for help with your arrival.']],
   ['/about', ['About Calm Rest | A Hotel in Midigama, Sri Lanka', 'Get to know Calm Rest in Midigama and plan your stay with room information, guest reviews and directions.']],

@@ -12,7 +12,8 @@
     { "source": "/contact", "destination": "/contact.html" },
     { "source": "/testimonials", "destination": "/testimonials.html" },
     { "source": "/services", "destination": "/services.html" },
-    { "source": "/:page(login|register|forgot-password|reset-password|book|profile|write-review)", "destination": "/app.html" }
+    { "source": "/book", "destination": "/api/booking-redirect" },
+    { "source": "/:page(login|register|forgot-password|reset-password|profile|write-review)", "destination": "/app.html" }
   ],
   "headers": [
     {

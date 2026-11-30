@@ -71,7 +71,7 @@ const Register: React.FC = () => {
         trackEvent("sign_up", { method: "email" });
         notify("Registration Successful!");
         const login=await apiFetch(`${API_BASE_URL}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.email,password:form.password})});
-        const session=await login.json();localStorage.setItem('token',session.token);localStorage.setItem('user',JSON.stringify(session.user));navigate(sessionStorage.getItem('bookingReturn') || '/book');
+        const session=await login.json();localStorage.setItem('token',session.token);localStorage.setItem('user',JSON.stringify(session.user));navigate('/profile');
 
         setForm({
           firstName: "",

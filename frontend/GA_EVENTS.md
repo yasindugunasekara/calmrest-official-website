@@ -40,7 +40,7 @@ This document outlines the Google Analytics 4 (GA4) event tracking implementatio
     - `Room Categories Filter`
     - `Rooms Grid`
 - **Interactions:**
-    - `availability_search` records a date search. `availability_result` reports available, sold_out or error.
+    - `availability_search` records a date search that continues on Booking.com.
     - `filter_rooms`: Triggered when a category filter is clicked.
         - Parameters: `category_name`
     - `cta_click`: "Room Card Book Now", "Room Card Details".
@@ -52,13 +52,8 @@ This document outlines the Google Analytics 4 (GA4) event tracking implementatio
 - **Interactions:**
     - `cta_click`: "Room Details Book".
 
-### 4. Booking Form (`BookingForm.tsx`)
-- **E-commerce:**
-    - `begin_checkout`: Triggered when the "Book Now" button is clicked (form submission start).
-        - Parameters: `value`, `currency`, `items`
-    - `booking_request` records successful submissions with their returned status.
-    - `purchase`: Recorded only when the reservation response immediately confirms the booking. Later confirmations are counted in booking records.
-        - Parameters: `transaction_id`, `value`, `currency`, `items`
+### 4. Booking handoff
+- Booking calls to action open Booking.com. `cta_click` and `booking_partner_click` measure outbound interest. Reservation and payment metrics are reported by Booking.com.
 
 ### 5. Authentication (`Login.tsx`, `Register.tsx`)
 - **`login`**: Successful login.

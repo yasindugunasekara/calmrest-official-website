@@ -1,8 +1,11 @@
 import { ExternalLink } from 'lucide-react';
-import { bookingUrl } from '../../seo/site.js';
+import { bookingUrl } from '../../seo/booking.js';
 import { trackEvent } from '../utils/analytics';
 
-export default function BookingPartner({ placement }: { placement: 'home' | 'rooms' | 'book' }) {
+export default function BookingPartner({ placement, href = bookingUrl }: {
+  placement: 'home' | 'rooms';
+  href?: string;
+}) {
   return (
     <section className="mx-auto my-8 max-w-5xl px-4">
       <div className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-cream p-5 sm:flex-row sm:items-center sm:justify-between sm:p-8">
@@ -13,7 +16,7 @@ export default function BookingPartner({ placement }: { placement: 'home' | 'roo
           </p>
         </div>
         <a
-          href={bookingUrl}
+          href={href}
           referrerPolicy="no-referrer"
           className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-navy px-5 py-3 font-semibold text-white hover:bg-navy/90 focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-navy"
           onClick={() => trackEvent('booking_partner_click', { partner: 'booking.com', placement })}

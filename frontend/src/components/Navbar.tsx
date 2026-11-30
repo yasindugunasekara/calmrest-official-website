@@ -1,5 +1,6 @@
+import { bookingUrl } from "../../seo/booking.js";
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useLanguage } from '../contexts/useLanguage';
 import { trackEvent } from '../utils/analytics';
@@ -7,7 +8,6 @@ import { trackEvent } from '../utils/analytics';
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
   const { t } = useLanguage();
 
 
@@ -67,23 +67,25 @@ const Navbar = () => {
                   {item.name}
                 </Link>
               ))}
-              <button
+              <a href={bookingUrl} referrerPolicy="no-referrer"
                 className="bg-gold text-white px-6 py-2 rounded hover:bg-opacity-90 transition-all duration-300 font-medium"
                 onClick={() => {
                   trackEvent("cta_click", {
                     button_name: "Navbar Book Now",
-                    target_url: "/book",
+                    target_url: bookingUrl,
                   });
-                  navigate("/book");
                 }}
               >
                 {t("bookNow")}
-              </button>
+              </a>
             </div>
 
             {/* Mobile menu button */}
             <div className="lg:hidden flex items-center">
               <button
+                type="button"
+                aria-label={isOpen ? "Close navigation" : "Open navigation"}
+                aria-expanded={isOpen}
                 onClick={() => setIsOpen(!isOpen)}
                 className="text-navy hover:text-gold transition-colors"
               >
@@ -111,15 +113,16 @@ const Navbar = () => {
                   {item.name}
                 </Link>
               ))}
-                <div className="px-3 pt-2">
-                <button
-                  className="w-full bg-gold text-white px-6 py-2 rounded hover:bg-opacity-90 transition-all duration-300 font-medium"
-                   onClick={() => {
-              navigate('/book');
-              }}
+              <div className="px-3 pt-2">
+                <a href={bookingUrl} referrerPolicy="no-referrer"
+                  className="block w-full rounded bg-gold px-6 py-2 text-center font-medium text-white hover:bg-opacity-90"
+                  onClick={() => {
+                    setIsOpen(false);
+                    trackEvent("cta_click", { button_name: "Navbar Book Now Mobile", target_url: bookingUrl });
+                  }}
                 >
                   {t('bookNow')}
-                </button>
+                </a>
               </div>
             </div>
           </div>

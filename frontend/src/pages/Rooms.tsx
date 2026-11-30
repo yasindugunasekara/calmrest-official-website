@@ -1,3 +1,4 @@
+import { bookingUrl, bookingHref } from "../../seo/booking.js";
 import type { Room } from "../types";
 import { imageUrl } from "../lib/images";
 import { API_BASE_URL, apiFetch } from "../lib/api";
@@ -60,24 +61,15 @@ const Rooms = () => {
   const [checkOut,setCheckOut]=useState("");
   const [feedback,setFeedback]=useState("");
   const [loading,setLoading]=useState(true);
-  async function searchAvailability(event: React.FormEvent) {
+  const partnerHref = bookingHref(checkIn, checkOut);
+  function searchAvailability(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setLoading(true);
-    setFeedback("");
-    trackEvent("availability_search");
-    try {
-      const dates = new URLSearchParams({ checkIn, checkOut });
-      const response = await apiFetch(API_BASE_URL + "/rooms?" + dates);
-      const results: Room[] = await response.json();
-      setRooms(results);
-      const available = results.some(room => (room.available ?? 0) > 0);
-      trackEvent("availability_result", { outcome: available ? "available" : "sold_out" });
-    } catch (error) {
-      trackEvent("availability_result", { outcome: "error" });
-      setFeedback(error instanceof Error ? error.message : "Unable to load availability");
-    } finally {
-      setLoading(false);
+    if (partnerHref === bookingUrl) {
+      setFeedback("Choose a check-out date after check-in.");
+      return;
     }
+    trackEvent("availability_search", { partner: "booking.com" });
+    window.location.assign(partnerHref);
   }
 
   // Section Tracking
@@ -157,12 +149,12 @@ const Rooms = () => {
       </section>
 
       <form onSubmit={searchAvailability} className="max-w-4xl mx-auto px-4 py-8 flex flex-wrap gap-4 items-end">
-        <label className="flex-1 min-w-40 text-sm font-semibold">Check-in<input aria-label="Check-in" className="block w-full border rounded-lg p-3 mt-2" type="date" value={checkIn} min={new Date().toLocaleDateString('en-CA')} required onChange={e=>setCheckIn(e.target.value)}/></label>
-        <label className="flex-1 min-w-40 text-sm font-semibold">Check-out<input aria-label="Check-out" className="block w-full border rounded-lg p-3 mt-2" type="date" value={checkOut} min={checkIn || new Date().toLocaleDateString('en-CA')} required onChange={e=>setCheckOut(e.target.value)}/></label>
-        <button disabled={loading} className="bg-navy text-white rounded-lg px-6 py-3">{loading?'Loading…':'Check availability'}</button>
+        <label className="flex-1 min-w-40 text-sm font-semibold">Check-in<input aria-label="Check-in" name="checkin" className="block w-full border rounded-lg p-3 mt-2" type="date" value={checkIn} min={new Date().toLocaleDateString('en-CA')} required onChange={e=>setCheckIn(e.target.value)}/></label>
+        <label className="flex-1 min-w-40 text-sm font-semibold">Check-out<input aria-label="Check-out" name="checkout" className="block w-full border rounded-lg p-3 mt-2" type="date" value={checkOut} min={checkIn || new Date().toLocaleDateString('en-CA')} required onChange={e=>setCheckOut(e.target.value)}/></label>
+        <button className="bg-navy text-white rounded-lg px-6 py-3">Check availability on Booking.com</button>
         {feedback && <p className="w-full text-red-700" role="alert">{feedback}</p>}
       </form>
-      <BookingPartner placement="rooms" />
+      <BookingPartner placement="rooms" href={partnerHref} />
       {/* Filter Tabs */}
       <section ref={filterRef} className="py-8">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap justify-center gap-2">
@@ -185,7 +177,7 @@ const Rooms = () => {
         </div>
       </section>
 
-      {!loading && !rooms.length && <p className="p-8 text-center" role="status">No rooms are available to display. Please contact the hotel.</p>}
+      {!loading && !rooms.length && <p className="p-8 text-center" role="status">No rooms to display. Check availability on Booking.com.</p>}
       {/* Rooms Grid */}
       <section ref={roomGridRef} className="py-16">
         <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -195,7 +187,6 @@ const Rooms = () => {
               onClick={() => handleCardClick(room._id)}
               className="scroll-mt-24 bg-white rounded-lg shadow-lg overflow-hidden group hover:shadow-2xl hover:border-gold/30 border border-transparent cursor-pointer transition-all duration-500 flex flex-col justify-between"
             >
-              {room.available !== undefined && <p className="px-4 pt-4 font-semibold text-sm">{room.available ? `${room.available} available for your dates` : "Sold out for your dates"}</p>}
               {/* Room Card Image */}
               <div className="relative overflow-hidden">
                 {((room.images && room.images.length > 0 && !room.images[0].includes("placehold") && !room.images[0].includes("placeholder")) || (room.image && !room.image.includes("placehold") && !room.image.includes("placeholder"))) ? (
@@ -216,9 +207,6 @@ const Rooms = () => {
                     </span>
                   </div>
                 )}
-                <div className="absolute top-4 right-4 bg-gold text-white px-3.5 py-1.5 rounded-full font-semibold shadow-md text-sm">
-                  ${room.price}/night
-                </div>
                 <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-sm text-white px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide shadow-sm">
                   {room.category || "Standard"}
                 </div>
@@ -292,16 +280,15 @@ const Rooms = () => {
 
                 {/* Buttons */}
                 <div className="flex space-x-3 mt-auto">
-                  <button
-                    className="flex-1 bg-navy text-white py-2.5 px-4 rounded hover:bg-gold hover:text-navy transition-all duration-300 font-semibold text-xs uppercase tracking-wider"
+                  <a href={partnerHref} referrerPolicy="no-referrer"
+                    className="text-center flex-1 bg-navy text-white py-2.5 px-4 rounded hover:bg-gold hover:text-navy transition-all duration-300 font-semibold text-xs uppercase tracking-wider"
                     onClick={(e) => {
                       e.stopPropagation();
-                      trackEvent('cta_click', { button_name: 'Room Card Book Now', room_name: room.name });
-                      navigate(`/book?room=${room._id}&checkIn=${checkIn}&checkOut=${checkOut}`);
+                      trackEvent('cta_click', { button_name: 'Room Card Book Now', room_name: room.name, target_url: bookingUrl });
                     }}
                   >
-                    Book Now
-                  </button>
+                    Book on Booking.com
+                  </a>
                   <Link
                       to={roomHref(room._id)}
                       aria-label={"View details for " + room.name}
