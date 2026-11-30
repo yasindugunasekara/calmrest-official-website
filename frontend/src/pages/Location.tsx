@@ -87,7 +87,7 @@ const Location = () => {
           <h2 id="directions" className="text-3xl font-bold mb-6 text-navy font-serif">Getting here</h2>
           <p className="text-lg text-gray-700 mb-6">Open the Calm Rest pin and choose Directions in Google Maps for a route from your starting point. If you are arriving by train or taxi, <a href="/contact" className="underline">contact the hotel</a> for help with the last part of your journey.</p>
           <h2 id="attractions" className="text-2xl font-bold mb-4 text-navy font-serif">Midigama Beach</h2>
-          <p className="text-gray-700">Planning a beach visit during your stay? Ask the team about the route from the hotel to Midigama Beach.</p>
+          <p className="text-gray-700">Calm Rest is near Midigama Beach. Ask the team for the walking route from the property to the beach.</p>
         </div>
       </section>
     </div>

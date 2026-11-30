@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, ShieldCheck, Mail, Loader2 } from "lucide-react";
 import BookingForm from "../components/BookingForm";
+import BookingPartner from "../components/BookingPartner";
 import { API_BASE_URL, apiFetch } from "../lib/api";
 type Account = { email: string; emailVerified: boolean };
 export default function BookingPage() {
@@ -70,6 +71,7 @@ export default function BookingPage() {
           <ArrowLeft size={18} />
           Back to rooms
         </Link>
+        <BookingPartner placement="book" />
         <ol
           aria-label="Booking steps"
           className="flex flex-wrap gap-3 text-xs sm:text-sm mb-6 text-slate-600"

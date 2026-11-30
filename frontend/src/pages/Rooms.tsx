@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useSectionTracking } from "../hooks/useSectionTracking";
 import { trackEvent, trackEcommerceEvent } from "../utils/analytics";
+import BookingPartner from "../components/BookingPartner";
 
 const iconMap: Record<string, React.ReactNode> = {
   Wifi: <Wifi size={16} />,
@@ -161,6 +162,7 @@ const Rooms = () => {
         <button disabled={loading} className="bg-navy text-white rounded-lg px-6 py-3">{loading?'Loading…':'Check availability'}</button>
         {feedback && <p className="w-full text-red-700" role="alert">{feedback}</p>}
       </form>
+      <BookingPartner placement="rooms" />
       {/* Filter Tabs */}
       <section ref={filterRef} className="py-8">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap justify-center gap-2">

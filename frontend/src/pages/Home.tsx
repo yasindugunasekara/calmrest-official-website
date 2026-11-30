@@ -27,6 +27,7 @@ import {
 import { useLanguage } from '../contexts/useLanguage';
 import { useSectionTracking } from '../hooks/useSectionTracking';
 import { trackEvent } from '../utils/analytics';
+import BookingPartner from '../components/BookingPartner';
 
 const iconMap: Record<string, React.ReactNode> = {
   Wifi: <Wifi size={16} />,
@@ -99,10 +100,10 @@ const Home = () => {
   };
 
   const services = [
-    { icon: <Wifi className="w-8 h-8" />, title: 'Wi-Fi', description: 'Check the amenities listed for your room.' },
-    { icon: <Car className="w-8 h-8" />, title: 'Airport transfers', description: 'Ask the hotel about transport for your arrival.' },
+    { icon: <Wifi className="w-8 h-8" />, title: 'Free Wi-Fi', description: 'Wi-Fi is available at the property.' },
+    { icon: <Car className="w-8 h-8" />, title: 'Airport transfers', description: 'Ask about arranging a paid airport shuttle.' },
     { icon: <Star className="w-8 h-8" />, title: 'Guest enquiries', description: 'Contact the team with questions before your stay.' },
-    { icon: <ParkingCircle className="w-8 h-8" />, title: 'Parking', description: 'Contact the team to check parking arrangements.' },
+    { icon: <ParkingCircle className="w-8 h-8" />, title: 'Free private parking', description: 'On-site parking is available for guests.' },
   ];
 
   return (
@@ -326,6 +327,7 @@ const Home = () => {
           </div>{" "}
         </div>{" "}
       </section>
+      <BookingPartner placement="home" />
       {/* 💼 Services */}
       <section ref={servicesRef} className="py-16 md:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

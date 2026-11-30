@@ -25,8 +25,8 @@ export default function Services() {
       </section>
 
       <section className="max-w-4xl mx-auto px-6 py-16 grid gap-8">
-        <article><h2 className="font-serif text-3xl mb-3">Room amenities</h2><p>Each room listing includes its own photos and features. <a href="/rooms" className="underline">Compare rooms and check your dates</a> before booking.</p></article>
-        <article><h2 className="font-serif text-3xl mb-3">Getting to the hotel</h2><p>Use our <a href="/location" className="underline">Midigama map and directions</a> to plan the last part of your journey.</p></article>
+        <article><h2 className="font-serif text-3xl mb-3">Guest amenities</h2><p>Calm Rest has free Wi-Fi, free private parking, a garden and a terrace. <a href="/rooms" className="underline">Compare rooms and check your dates</a> before booking.</p></article>
+        <article><h2 className="font-serif text-3xl mb-3">Getting to the hotel</h2><p>Use our <a href="/location" className="underline">Midigama map and directions</a> to plan your arrival. <a href="/contact" className="underline">Contact the team</a> to ask about the paid airport shuttle.</p></article>
         <article><h2 className="font-serif text-3xl mb-3">Special requests</h2><p>If you need help with transport or a particular room feature, <a className="underline" href="/contact">ask the hotel team</a> about arrangements for your dates.</p></article>
       </section>
     </div>

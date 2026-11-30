@@ -41,7 +41,7 @@ const About = () => {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-4xl font-bold mb-6 text-navy font-serif">Our hotel in Midigama</h2>
-              <p className="text-lg text-gray-700 leading-relaxed mb-6">Calm Rest is in Midigama, Ahangama, on Sri Lanka’s south coast. Browse the room photos and amenities to choose a room for your stay.</p>
+              <p className="text-lg text-gray-700 leading-relaxed mb-6">Calm Rest is a guesthouse near Midigama Beach in Ahangama, on Sri Lanka’s south coast. Guests can relax in the garden or on the terrace. Browse the room photos and amenities to choose a room for your stay.</p>
               <p className="text-lg text-gray-700"><a className="underline" href="/rooms">Compare rooms</a> or <a className="underline" href="/location">get directions to Calm Rest</a>.</p>
             </div>
             <div className="relative">
