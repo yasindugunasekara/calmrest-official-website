@@ -2,7 +2,7 @@ import type { Room } from "../types";
 import { imageUrl } from "../lib/images";
 import { API_BASE_URL, apiFetch } from "../lib/api";
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Star,
   Bed,
@@ -59,7 +59,25 @@ const Rooms = () => {
   const [checkOut,setCheckOut]=useState("");
   const [feedback,setFeedback]=useState("");
   const [loading,setLoading]=useState(true);
-  async function searchAvailability(e:React.FormEvent) {e.preventDefault();setLoading(true);setFeedback("");try{const response=await apiFetch(`${API_BASE_URL}/rooms?checkIn=${checkIn}&checkOut=${checkOut}`);setRooms(await response.json());}catch(error){setFeedback(error instanceof Error?error.message:"Unable to load availability");}finally{setLoading(false);}}
+  async function searchAvailability(event: React.FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    setFeedback("");
+    trackEvent("availability_search");
+    try {
+      const dates = new URLSearchParams({ checkIn, checkOut });
+      const response = await apiFetch(API_BASE_URL + "/rooms?" + dates);
+      const results: Room[] = await response.json();
+      setRooms(results);
+      const available = results.some(room => (room.available ?? 0) > 0);
+      trackEvent("availability_result", { outcome: available ? "available" : "sold_out" });
+    } catch (error) {
+      trackEvent("availability_result", { outcome: "error" });
+      setFeedback(error instanceof Error ? error.message : "Unable to load availability");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   // Section Tracking
   const filterRef = useSectionTracking('Room Categories Filter');
@@ -99,9 +117,10 @@ const Rooms = () => {
       .finally(()=>setLoading(false));
   }, []);
 
+  const roomHref = (roomId: string) => `/rooms/${roomId}${checkIn && checkOut ? `?checkIn=${checkIn}&checkOut=${checkOut}` : ""}`;
   const handleCardClick = (roomId: string) => {
     sessionStorage.setItem("roomsScrollPosition", window.scrollY.toString());
-    navigate(`/rooms/${roomId}${checkIn && checkOut ? `?checkIn=${checkIn}&checkOut=${checkOut}` : ""}`);
+    navigate(roomHref(roomId));
   };
 
   const handleCategorySelect = (categoryId: string, categoryName: string) => {
@@ -128,10 +147,10 @@ const Rooms = () => {
         <div className="absolute inset-0 bg-navy bg-opacity-70" />
         <div className="relative z-10 max-w-4xl mx-auto px-4">
           <h1 className="text-5xl md:text-6xl font-bold mb-4 font-serif">
-            Rooms & Suites
+            Rooms at Calm Rest Midigama
           </h1>
           <p className="text-xl text-white/90">
-            Discover luxury accommodations tailored to your needs
+            Compare rooms and check availability for your travel dates.
           </p>
         </div>
       </section>
@@ -209,10 +228,10 @@ const Rooms = () => {
                     <h3 className="text-xl font-bold text-navy font-serif group-hover:text-gold transition-colors duration-300 line-clamp-1">
                       {room.name}
                     </h3>
-                    <div className="flex items-center space-x-1 flex-shrink-0 text-gray-700 bg-gray-50 px-2.5 py-1 rounded border border-gray-100 shadow-sm">
+                    {room.rating != null && room.rating > 0 && (<div className="flex items-center space-x-1 flex-shrink-0 text-gray-700 bg-gray-50 px-2.5 py-1 rounded border border-gray-100 shadow-sm">
                       <Star fill="#d4af37" className="text-gold w-3.5 h-3.5" />
-                      <span className="font-bold text-sm text-navy">{room.rating || 5.0}</span>
-                    </div>
+                      <span className="font-bold text-sm text-navy">{room.rating}</span>
+                    </div>)}
                   </div>
                   <p className="text-gray-500 mb-4 text-xs sm:text-sm line-clamp-2 leading-relaxed">
                     {room.description}
@@ -281,16 +300,18 @@ const Rooms = () => {
                   >
                     Book Now
                   </button>
-                  <button
+                  <Link
+                      to={roomHref(room._id)}
+                      aria-label={"View details for " + room.name}
                     className="px-5 py-2.5 border border-gold text-gold rounded hover:bg-gold hover:text-white transition-all duration-300 text-xs font-semibold uppercase tracking-wider"
                     onClick={(e) => {
                       e.stopPropagation();
                       trackEvent('cta_click', { button_name: 'Room Card Details', room_name: room.name });
-                      handleCardClick(room._id);
+                      sessionStorage.setItem("roomsScrollPosition", window.scrollY.toString());
                     }}
                   >
                     Details
-                  </button>
+                  </Link>
                 </div>
               </div>
             </div>

@@ -1,11 +1,10 @@
-const SITE_URL = 'https://www.calmrestmidigama.com';
-const PUBLIC_PATHS = ['/', '/rooms', '/about', '/services', '/location', '/testimonials', '/contact'];
+import { origin as SITE_URL, pages } from '../seo/site.js';
 
 export function buildSitemap(rooms) {
   if (!Array.isArray(rooms) || rooms.some(room => !/^[a-f0-9]{24}$/i.test(room?._id))) {
     throw new Error('Invalid room catalogue');
   }
-  const paths = new Set([...PUBLIC_PATHS, ...rooms.map(room => `/rooms/${room._id}`)]);
+  const paths = new Set([...pages.keys(), ...rooms.map(room => `/rooms/${room._id}`)]);
   // Paths are fixed strings or validated MongoDB IDs, so cannot contain XML markup.
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...paths].map(path => `  <url><loc>${SITE_URL}${path}</loc></url>`).join('\n')}\n</urlset>\n`;
 }

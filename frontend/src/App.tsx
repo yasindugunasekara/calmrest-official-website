@@ -21,9 +21,10 @@ const Register = lazy(() => import("./pages/auth/Register"));
 const RoomDetails = lazy(() => import("./pages/RoomDetails"));
 const NotFound = lazy(() => import("./pages/NotFound")); // 404 Page
 import { LanguageProvider } from "./contexts/LanguageContext";
+import { updateHead, origin } from "../seo/site.js";
 import ReactGA from "react-ga4";
 
-ReactGA.initialize("G-W6VFYS47F8");
+ReactGA.initialize("G-W6VFYS47F8", { gtagOptions: { send_page_view: false } });
 
 // ✅ Layout wrapper: shows/hides Navbar and Footer depending on route
 function LayoutWrapper({ children }: { children: React.ReactNode }) {
@@ -31,15 +32,9 @@ function LayoutWrapper({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const path = location.pathname.toLowerCase().replace(/\/+$/, "") || "/";
-    const publicPage = ["/", "/rooms", "/about", "/services", "/location", "/testimonials", "/contact"].includes(path)
-      || /^\/rooms\/[a-f0-9]{24}$/.test(path);
-    let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    if (!robots) {
-      robots = document.createElement("meta");
-      robots.name = "robots";
-      document.head.appendChild(robots);
-    }
-    robots.content = publicPage ? "index, follow" : "noindex, nofollow, noarchive";
+    const loadedRoom = /^\/rooms\/[a-f0-9]{24}$/.test(path) &&
+      document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href === origin + path;
+    if (!loadedRoom) updateHead(path);
   }, [location.pathname]);
 
   useEffect(() => {

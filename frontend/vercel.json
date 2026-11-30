@@ -1,13 +1,18 @@
 {
+  "functions": { "api/room-page.js": { "includeFiles": "dist-ssr/shell.html" } },
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "calmrestmidigama.com" }], "destination": "https://www.calmrestmidigama.com/:path*", "permanent": true }
+  ],
   "rewrites": [
-    {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
-    },
-    {
-      "source": "/((?!api/|robots\\.txt$|sitemap\\.xml$).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/rooms", "destination": "/api/room-page?view=list" },
+    { "source": "/rooms/:id", "destination": "/api/room-page?view=detail&id=:id" },
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/location", "destination": "/location.html" },
+    { "source": "/contact", "destination": "/contact.html" },
+    { "source": "/testimonials", "destination": "/testimonials.html" },
+    { "source": "/services", "destination": "/services.html" },
+    { "source": "/:page(login|register|forgot-password|reset-password|book|profile|write-review)", "destination": "/app.html" }
   ],
   "headers": [
     {

@@ -18,7 +18,7 @@ const Navbar = () => {
     { name: t('about'), href: '/about' },
     // { name: t('services'), href: '/services' },
     { name: t('location'), href: '/location' },
-    { name: t('Reviews'), href: '/Testimonials' },
+    { name: t('testimonials'), href: '/testimonials' },
     { name: t('contact'), href: '/contact' },
     { name: 'My account', href: '/profile' },
   ];
@@ -40,7 +40,7 @@ const Navbar = () => {
                   />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold text-navy font-serif">Calm Rest</h1>
+                  <span className="text-2xl font-bold text-navy font-serif">Calm Rest</span>
                   {/* <p className="text-sm text-gray-600">Luxury Hotel</p> */}
                 </div>
               </Link>

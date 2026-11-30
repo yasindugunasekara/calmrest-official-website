@@ -2,7 +2,7 @@ import type { Room } from "../types";
 import { imageUrl } from "../lib/images";
 import { API_BASE_URL, apiFetch } from "../lib/api";
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Star,
@@ -92,16 +92,17 @@ const Home = () => {
 
   const featuredRooms = rooms.slice(0, 3);
 
+  const roomHref = (roomId: string) => `/rooms/${roomId}`;
   const handleCardClick = (roomId: string) => {
     sessionStorage.setItem("homeScrollPosition", window.scrollY.toString());
-    navigate(`/rooms/${roomId}`);
+    navigate(roomHref(roomId));
   };
 
   const services = [
-    { icon: <Wifi className="w-8 h-8" />, title: 'Free Wi-Fi', description: 'Stay connected with high-speed internet' },
-    { icon: <Car className="w-8 h-8" />, title: 'Airport Shuttle', description: 'Transport to and from the airport' },
-    { icon: <Star className="w-8 h-8" />, title: '24/7 Service', description: 'Round-the-clock assistance for your needs' },
-    { icon: <ParkingCircle className="w-8 h-8" />, title: 'Parking Space', description: 'Secure and spacious parking' },
+    { icon: <Wifi className="w-8 h-8" />, title: 'Wi-Fi', description: 'Check the amenities listed for your room.' },
+    { icon: <Car className="w-8 h-8" />, title: 'Airport transfers', description: 'Ask the hotel about transport for your arrival.' },
+    { icon: <Star className="w-8 h-8" />, title: 'Guest enquiries', description: 'Contact the team with questions before your stay.' },
+    { icon: <ParkingCircle className="w-8 h-8" />, title: 'Parking', description: 'Contact the team to check parking arrangements.' },
   ];
 
   return (
@@ -124,24 +125,19 @@ const Home = () => {
             {t("heroSubtitle")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button
+            <Link to="/book"
               className="bg-gold text-white px-10 sm:px-14 py-3 sm:py-4 text-base sm:text-lg font-medium hover:bg-opacity-90 rounded transition-transform duration-300 hover:scale-105"
               onClick={() => {
                 trackEvent('cta_click', { button_name: 'Hero Book Now', target_url: '/book' });
-                navigate("/book");
               }}
             >
               {t("bookNow")}
-            </button>
-            <button
+            </Link>
+            <Link to="/rooms"
               className="border-2 border-white text-white px-10 sm:px-14 py-3 sm:py-4 text-base sm:text-lg font-medium hover:bg-white hover:text-navy transition-all rounded"
-              onClick={() => {
-                trackEvent('cta_click', { button_name: 'Hero Learn More', target_url: '/Testimonials' });
-                navigate("/Testimonials");
-              }}
             >
-              {t("learnMore")}
-            </button>
+              {t("checkRooms")}
+            </Link>
           </div>
         </div>
       </section>
@@ -156,22 +152,6 @@ const Home = () => {
               <p className="text-base sm:text-lg text-gray-700 leading-relaxed mb-8">
                 {t("aboutText")}
               </p>
-
-              <div className="grid grid-cols-2 gap-6 mb-8 text-center">
-                {[
-                  { num: "10+", label: "Rooms" },
-                  { num: "15+", label: "Years Experience" },
-                  { num: "9/10", label: "Guest Satisfaction" },
-                  { num: "24/7", label: "Concierge Service" },
-                ].map((item, idx) => (
-                  <div key={idx}>
-                    <h3 className="text-2xl sm:text-3xl font-bold text-gold">
-                      {item.num}
-                    </h3>
-                    <p className="text-gray-600">{item.label}</p>
-                  </div>
-                ))}
-              </div>
 
               <button
                 className="bg-gold text-white px-6 sm:px-8 py-3 rounded hover:bg-opacity-90 transition-all duration-300 font-medium"
@@ -207,7 +187,7 @@ const Home = () => {
             </h2>{" "}
             <p className="text-lg text-gray-700 max-w-2xl mx-auto">
               {" "}
-              Discover our carefully curated selection of luxury accommodations{" "}
+              Compare room photos, amenities and availability in Midigama.{" "}
             </p>{" "}
           </div>{" "}
           {loading ? (
@@ -257,10 +237,10 @@ const Home = () => {
                         <h3 className="text-xl font-bold text-navy font-serif group-hover:text-gold transition-colors duration-300 line-clamp-1">
                           {room.name}
                         </h3>
-                        <div className="flex items-center space-x-1 flex-shrink-0 text-gray-700 bg-gray-50 px-2.5 py-1 rounded border border-gray-100 shadow-sm">
+                        {room.rating != null && room.rating > 0 && (<div className="flex items-center space-x-1 flex-shrink-0 text-gray-700 bg-gray-50 px-2.5 py-1 rounded border border-gray-100 shadow-sm">
                           <Star fill="#d4af37" className="text-gold w-3.5 h-3.5" />
-                          <span className="font-bold text-sm text-navy">{room.rating || 5.0}</span>
-                        </div>
+                          <span className="font-bold text-sm text-navy">{room.rating}</span>
+                        </div>)}
                       </div>
                       <p className="text-gray-500 mb-4 text-xs sm:text-sm line-clamp-2 leading-relaxed">
                         {room.description}
@@ -310,16 +290,18 @@ const Home = () => {
                       >
                         Book Now
                       </button>
-                      <button
+                      <Link
+                      to={roomHref(room._id)}
+                      aria-label={"View details for " + room.name}
                         className="px-5 py-2 border border-gold text-gold rounded hover:bg-gold hover:text-white transition-all duration-300 text-xs font-semibold uppercase tracking-wider"
                         onClick={(e) => {
                           e.stopPropagation();
                           trackEvent('cta_click', { button_name: 'Room Card Details', room_name: room.name });
-                          handleCardClick(room._id);
+                          sessionStorage.setItem("homeScrollPosition", window.scrollY.toString());
                         }}
                       >
                         Details
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -351,8 +333,7 @@ const Home = () => {
             {t("ourServices")}
           </h2>
           <p className="text-base sm:text-lg text-gray-700 mb-12 max-w-2xl mx-auto">
-            Experience world-class amenities designed for your comfort and
-            convenience
+            Plan your arrival and check which amenities come with your room.
           </p>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -385,45 +366,16 @@ const Home = () => {
             Testimonials from our valued guests
           </p>
 
-          <div className="bg-navy/90 backdrop-blur-sm rounded-lg p-6 sm:p-10">
-            <div className="flex justify-center mb-4">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  fill="currentColor"
-                  className="text-gold w-5 h-5 sm:w-6 sm:h-6"
-                />
-              ))}
-            </div>
-            <blockquote className="text-lg sm:text-xl italic mb-6">
-              "Absolutely exceptional service and breathtaking views. A truly
-              luxurious experience that exceeded all expectations."
-            </blockquote>
-            <div className="flex items-center justify-center space-x-3">
-              <img
-                src="https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1"
-                alt="Guest"
-                className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-contain"
-              />
-              <div>
-                <p className="font-semibold">Sarah Johnson</p>
-                <p className="text-white/70 text-sm sm:text-base">
-                  New York, USA 🇺🇸
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <button
+          <Link to="/testimonials"
             className="mt-8 bg-navy text-white px-6 sm:px-8 py-3 rounded hover:bg-opacity-90 transition-all duration-300 font-medium inline-flex items-center space-x-2"
             onClick={() => {
               trackEvent('cta_click', { button_name: 'Home Read More Reviews', target_url: '/testimonials' });
-              navigate("/testimonials");
+
             }}
           >
             <span>Read More Reviews</span>
             <ArrowRight size={18} />
-          </button>
+          </Link>
         </div>
       </section>
     </div>

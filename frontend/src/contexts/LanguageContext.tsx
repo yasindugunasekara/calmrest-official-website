@@ -15,15 +15,16 @@ const translations = {
 
     // Common
     bookNow: 'Book Now',
+    checkRooms: 'View rooms and check availability',
     learnMore: 'Learn More',
     viewAll: 'View All',
     subscribe: 'Subscribe',
 
     // Home page
-    heroTitle: 'Welcome to Calm Rest',
-    heroSubtitle: 'Experience luxury and tranquility in the heart of the city',
+    heroTitle: 'Stay at Calm Rest in Midigama, Sri Lanka',
+    heroSubtitle: 'Explore our rooms in Midigama, Ahangama, and check availability for your stay.',
     aboutTitle: 'About Calm Rest',
-    aboutText: 'Discover unparalleled luxury at Calm Rest, where modern elegance meets timeless comfort. Our meticulously designed spaces offer the perfect sanctuary for discerning travelers.',
+    aboutText: 'Compare room options, see what guests have shared and find directions to the hotel.',
     featuredRooms: 'Featured Rooms',
     ourServices: 'Our Services',
 
@@ -46,15 +47,16 @@ const translations = {
 
     // Common
     bookNow: 'Jetzt Buchen',
+    checkRooms: 'Zimmer und Verfügbarkeit ansehen',
     learnMore: 'Mehr Erfahren',
     viewAll: 'Alle Anzeigen',
     subscribe: 'Abonnieren',
 
     // Home page
-    heroTitle: 'Willkommen im Calm Rest',
-    heroSubtitle: 'Erleben Sie Luxus und Ruhe im Herzen der Stadt',
+    heroTitle: 'Willkommen im Calm Rest in Midigama',
+    heroSubtitle: 'Entdecken Sie unsere Zimmer in Midigama, Ahangama.',
     aboutTitle: 'Über Calm Rest',
-    aboutText: 'Entdecken Sie unvergleichlichen Luxus im Calm Rest, wo moderne Eleganz auf zeitlosen Komfort trifft. Unsere sorgfältig gestalteten Räume bieten das perfekte Refugium für anspruchsvolle Reisende.',
+    aboutText: 'Vergleichen Sie die Zimmer, lesen Sie Gästebewertungen und finden Sie den Weg zum Hotel.',
     featuredRooms: 'Empfohlene Zimmer',
     ourServices: 'Unsere Dienstleistungen',
 
@@ -77,15 +79,16 @@ const translations = {
 
     // Common
     bookNow: '立即预订',
+    checkRooms: '查看客房和可订日期',
     learnMore: '了解更多',
     viewAll: '查看全部',
     subscribe: '订阅',
 
     // Home page
-    heroTitle: '欢迎来到宁静休憩酒店',
-    heroSubtitle: '在城市中心体验奢华与宁静',
+    heroTitle: '欢迎来到米迪加马的 Calm Rest 酒店',
+    heroSubtitle: '查看米迪加马的客房和入住日期。',
     aboutTitle: '关于宁静休憩',
-    aboutText: '在宁静休憩酒店发现无与伦比的奢华，这里现代优雅与永恒舒适完美融合。我们精心设计的空间为挑剔的旅客提供完美的避风港。',
+    aboutText: '比较客房、阅读住客评价并查看前往酒店的路线。',
     featuredRooms: '精选客房',
     ourServices: '我们的服务',
 

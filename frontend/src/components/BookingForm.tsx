@@ -14,7 +14,7 @@ import {
   CheckCircle,
   ChevronDown,
 } from "lucide-react";
-import { trackEcommerceEvent } from "../utils/analytics";
+import { trackEcommerceEvent, trackEvent } from "../utils/analytics";
 
 interface Room {
   _id: string;
@@ -188,11 +188,14 @@ const BookingForm: React.FC = () => {
 
       const data = await res.json();
       if (data.success) {
-        trackEcommerceEvent("purchase", selectedRoom ? [selectedRoom] : [], {
-          transaction_id: data.bookingId,
-          value: totalPrice,
-          currency: "USD",
-        });
+        trackEvent("booking_request", { status: data.booking.status });
+        if (data.booking.status === "Confirmed") {
+          trackEcommerceEvent("purchase", selectedRoom ? [selectedRoom] : [], {
+            transaction_id: data.bookingId,
+            value: data.booking.totalPrice,
+            currency: "USD",
+          });
+        }
         setFeedback(
           `Booking ${data.booking.status === "Confirmed" ? "confirmed" : "request received"}. Reference: ${data.bookingId}. Total: $${data.booking.totalPrice}.`,
         );

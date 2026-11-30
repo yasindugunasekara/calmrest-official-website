@@ -1,3 +1,4 @@
+import { updateHead } from "../../seo/site.js";
 import {imageUrl} from "../lib/images";
 import { API_BASE_URL, apiFetch } from "../lib/api";
 import React, { useEffect, useState } from "react";
@@ -113,8 +114,7 @@ const featureIconMap: Record<string, React.ReactNode> = {
   Sparkles: <Sparkles size={18} className="text-gold flex-shrink-0" />,
 };
 
-const RoomDetails: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+function RoomContent({ id }: { id: string }) {
   const navigate = useNavigate();
   const [params]=useSearchParams();
   const [room, setRoom] = useState<Room | null>(null);
@@ -123,10 +123,13 @@ const RoomDetails: React.FC = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
+    let current = true;
     const fetchRoom = async () => {
       try {
         const res = await apiFetch(`${API_BASE_URL}/rooms/${id}`);
         const data = await res.json();
+        if (!current) return;
+        updateHead("/rooms/" + data._id, data);
         setRoom(data);
 
         // Track GA4 Ecommerce View Item
@@ -137,10 +140,11 @@ const RoomDetails: React.FC = () => {
       } catch (err) {
         console.error(err);
       } finally {
-        setLoading(false);
+        if (current) setLoading(false);
       }
     };
     fetchRoom();
+    return () => { current = false; };
   }, [id]);
 
   if (loading) {
@@ -277,12 +281,12 @@ const RoomDetails: React.FC = () => {
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className="text-xs uppercase bg-cream text-gold px-3.5 py-1 rounded-full font-bold tracking-wider">
-                  {room.category || "Luxury Accommodation"}
+                  {room.category || "Room"}
                 </span>
-                <div className="flex items-center space-x-1 text-gold">
+                {room.rating != null && room.rating > 0 && (<div className="flex items-center space-x-1 text-gold">
                   <Star fill="currentColor" size={14} />
-                  <span className="text-sm font-bold text-navy">{room.rating || 5.0}</span>
-                </div>
+                  <span className="text-sm font-bold text-navy">{room.rating}</span>
+                </div>)}
               </div>
 
               <h1 className="text-3xl sm:text-4xl font-bold text-navy font-serif tracking-wide mb-4">
@@ -509,4 +513,7 @@ const RoomDetails: React.FC = () => {
   );
 };
 
-export default RoomDetails;
+export default function RoomDetails() {
+  const { id = "" } = useParams<{ id: string }>();
+  return <RoomContent key={id} id={id} />;
+}

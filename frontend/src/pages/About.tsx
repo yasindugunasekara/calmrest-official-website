@@ -30,7 +30,7 @@ const About = () => {
             About Calm Rest
           </h1>
           <p className="text-xl text-white/90">
-            A legacy of luxury hospitality since 1999
+            Plan your stay in Midigama, Ahangama.
           </p>
         </div>
       </section>
@@ -40,34 +40,14 @@ const About = () => {
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-4xl font-bold mb-6 text-navy font-serif">Our Story</h2>
-              <p className="text-lg text-gray-700 leading-relaxed mb-6">
-                Founded in 1999 with a vision to redefine luxury hospitality, Calm Rest began as a boutique
-                hotel with just 50 rooms. Our founders believed that true luxury lies not just in opulent
-                surroundings, but in the personal connections and unforgettable experiences we create for
-                every guest.
-              </p>
-              <p className="text-lg text-gray-700 leading-relaxed mb-6">
-                Over the years, we have grown from a small luxury hotel to a renowned destination,
-                consistently recognized for excellence in service, sustainability, and innovation.
-                Every expansion and renovation has been guided by our commitment to maintaining the
-                intimate, personalized experience that defines Calm Rest.
-              </p>
-              <div className="grid grid-cols-2 gap-6">
-                <div className="text-center p-4 bg-cream rounded-lg">
-                  <div className="text-3xl font-bold text-gold mb-2">25+</div>
-                  <div className="text-gray-600">Years of Excellence</div>
-                </div>
-                <div className="text-center p-4 bg-cream rounded-lg">
-                  <div className="text-3xl font-bold text-gold mb-2">50K+</div>
-                  <div className="text-gray-600">Happy Guests</div>
-                </div>
-              </div>
+              <h2 className="text-4xl font-bold mb-6 text-navy font-serif">Our hotel in Midigama</h2>
+              <p className="text-lg text-gray-700 leading-relaxed mb-6">Calm Rest is in Midigama, Ahangama, on Sri Lanka’s south coast. Browse the room photos and amenities to choose a room for your stay.</p>
+              <p className="text-lg text-gray-700"><a className="underline" href="/rooms">Compare rooms</a> or <a className="underline" href="/location">get directions to Calm Rest</a>.</p>
             </div>
             <div className="relative">
               <img
                 src="https://res.cloudinary.com/dcgfwnzzr/image/upload/f_auto,q_auto,c_limit,w_1600/v1767077354/529911268_mdmgvu.jpg"
-                alt="Hotel History"
+                alt="Calm Rest in Midigama"
                 className="rounded-lg shadow-lg"
               />
             </div>

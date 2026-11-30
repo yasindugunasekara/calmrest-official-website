@@ -1,7 +1,8 @@
+import { email } from '../../seo/site.js';
 import {notify} from '../lib/notify';
 import { API_BASE_URL } from "../lib/api";
 import React, { useState, useEffect } from "react";
-import { Phone, Mail, MapPin, Clock, Send } from "lucide-react";
+import { Phone, Mail, MapPin, Send } from "lucide-react";
 import axios from "axios";
 import { trackEvent } from "../utils/analytics";
 
@@ -57,29 +58,23 @@ const Contact = () => {
       icon: <Phone className="w-6 h-6" />,
       title: "Phone",
       details: ["+94 4122 51712", "+94 710363054 (Reservations)"],
-      action: "Call Now",
+      action: "Call Now", href: "tel:+94412251712",
     },
     {
       icon: <Mail className="w-6 h-6" />,
       title: "Email",
-      details: ["info@calmrest.com", "calmrestmidigaama.com"],
-      action: "Send Email",
+      details: [email],
+      action: "Send Email", href: "mailto:" + email,
     },
     {
       icon: <MapPin className="w-6 h-6" />,
       title: "Address",
       details: [
-        "Calm rest ",
+        "Arachchi gedara",
         "Midigama, Ahangama",
         "Sri Lanka",
       ],
-      action: "Get Directions",
-    },
-    {
-      icon: <Clock className="w-6 h-6" />,
-      title: "Hours",
-      details: ["24/7"],
-      action: "View Schedule",
+      action: "Get Directions", href: "/location",
     },
   ];
 
@@ -97,7 +92,7 @@ const Contact = () => {
         <div className="absolute inset-0 bg-black bg-opacity-60" />
         <div className="relative z-10 max-w-4xl mx-auto px-4">
           <h1 className="text-5xl md:text-6xl font-bold mb-4 font-serif">
-            Contact Us
+            Contact Calm Rest in Midigama
           </h1>
           <p className="text-xl text-white/90">
             Send us a message and we'll respond as soon as possible
@@ -108,7 +103,7 @@ const Contact = () => {
       {/* Contact Information Cards */}
       <section className="py-16 bg-cream">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             {contactInfo.map((info, index) => (
               <div
                 key={index}
@@ -127,9 +122,9 @@ const Contact = () => {
                     </p>
                   ))}
                 </div>
-                <button className="text-gold hover:text-navy transition-colors font-medium text-sm">
+                <a href={info.href} className="text-gold hover:text-navy transition-colors font-medium text-sm">
                   {info.action}
-                </button>
+                </a>
               </div>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import { email } from '../../seo/site.js';
 
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { useLanguage } from '../contexts/useLanguage';
@@ -26,15 +27,14 @@ const Footer = () => {
               </div>
               <div>
                 <h2 className="text-2xl font-bold font-serif">Calm Rest</h2>
-                <p className="text-sm text-gray-400">Luxury Hotel</p>
+                <p className="text-sm text-gray-400">Midigama, Sri Lanka</p>
               </div>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
-              Experience unparalleled luxury at Calm Rest, where modern elegance meets timeless comfort.
-              Our meticulously designed spaces offer the perfect sanctuary for discerning travelers.
+              Explore our rooms, check your dates or contact the hotel for directions to Midigama.
             </p>
             <div className="flex space-x-4">
-              <a href="mailto:calmrestmidigama2017@gmail.com" aria-label="Email Calm Rest" className="text-gray-400 hover:text-gold"><Mail size={24}/></a>
+              <a href={"mailto:" + email} aria-label="Email Calm Rest" className="text-gray-400 hover:text-gold"><Mail size={24}/></a>
               <a href="tel:+94412251712" aria-label="Call Calm Rest" className="text-gray-400 hover:text-gold"><Phone size={24}/></a>
             </div>
           </div>
@@ -57,7 +57,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center space-x-3">
                 <Mail size={20} className="text-gold" />
-                <p className="text-gray-300">calmrestmidigama2017@gmail.com</p>
+                <p className="text-gray-300">{email}</p>
               </div>
             </div>
           </div>
