@@ -51,7 +51,7 @@ const Location = () => {
             <div className="grid md:grid-cols-2 gap-6">
               <div className="flex items-center justify-center space-x-3">
                 <Phone className="w-5 h-5 text-gold" />
-                <a className="text-gray-700" href="tel:+94412251712">+94 412251712</a>
+                <a className="text-gray-700" href="tel:+94785907779">+94 785907779 (Call or WhatsApp)</a>
               </div>
               <div className="flex items-center justify-center space-x-3">
                 <Mail className="w-5 h-5 text-gold" />

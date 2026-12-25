@@ -35,7 +35,7 @@ const Footer = () => {
             </p>
             <div className="flex space-x-4">
               <a href={"mailto:" + email} aria-label="Email Calm Rest" className="text-gray-400 hover:text-gold"><Mail size={24}/></a>
-              <a href="tel:+94412251712" aria-label="Call Calm Rest" className="text-gray-400 hover:text-gold"><Phone size={24}/></a>
+              <a href="tel:+94785907779" aria-label="Call Calm Rest" className="text-gray-400 hover:text-gold"><Phone size={24}/></a>
             </div>
           </div>
 
@@ -53,7 +53,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center space-x-3">
                 <Phone size={20} className="text-gold" />
-                <p className="text-gray-300">+94 412251712</p>
+                <p className="text-gray-300">+94 785907779 (Call or WhatsApp)</p>
               </div>
               <div className="flex items-center space-x-3">
                 <Mail size={20} className="text-gold" />

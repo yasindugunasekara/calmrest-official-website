@@ -27,7 +27,7 @@ export function pageHead(path, room = null) {
   const [title, description] = meta.map(escapeHtml);
   const url = escapeHtml(origin + path);
   const hotel = { '@context': 'https://schema.org', '@type': 'Hotel', '@id': origin + '/#hotel',
-    name: 'Calm Rest', alternateName: 'The Calm Rest', url: origin + '/', telephone: '+94412251712',
+    name: 'Calm Rest', alternateName: 'The Calm Rest', url: origin + '/', telephone: '+94785907779',
     sameAs: bookingUrl,
     address: { '@type': 'PostalAddress', streetAddress: 'Arachchi gedara, Midigama', addressLocality: 'Ahangama', addressCountry: 'LK' } };
   const homeHero = 'https://res.cloudinary.com/dcgfwnzzr/image/upload/f_auto,q_auto,c_limit,w_1600/v1761921975/Rooms/pic1_twzesv.jpg';
