@@ -57,8 +57,8 @@ const Contact = () => {
     {
       icon: <Phone className="w-6 h-6" />,
       title: "Phone",
-      details: ["+94 4122 51712", "+94 710363054 (Reservations)"],
-      action: "Call Now", href: "tel:+94412251712",
+      details: ["+94 785907779 (Call or WhatsApp)"],
+      action: "Call Now", href: "tel:+94785907779",
     },
     {
       icon: <Mail className="w-6 h-6" />,
