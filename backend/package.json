@@ -19,13 +19,13 @@
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.2",
     "helmet": "^8.3.0",
+    "jose": "^6.2.3",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.18.2",
-    "nodemailer": "^10.3.1",
-    "jose": "^6.2.3"
+    "mongoose": "^9.13.7",
+    "nodemailer": "^10.3.1"
   },
   "devDependencies": {
-    "mongodb-memory-server-core": "^11.3.0",
+    "mongodb-memory-server-core": "^12.1.0",
     "supertest": "^7.2.2"
   },
   "engines": {

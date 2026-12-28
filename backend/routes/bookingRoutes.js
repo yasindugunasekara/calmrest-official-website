@@ -11,8 +11,17 @@ const {
   bookingStatusEmail,
   deliverPending,
 } = require("../config/mailer");
+// Guests book on Booking.com only. Direct reservations stay closed unless this is switched on deliberately.
+function directBookingOnly(req, res, next) {
+  if (process.env.DIRECT_BOOKING === "true") return next();
+  res.status(403).json({
+    error: "Rooms are booked on Booking.com. Please use the booking link on our website.",
+    code: "BOOK_ON_BOOKING_COM",
+  });
+}
 router.post(
   "/",
+  directBookingOnly,
   auth,
   async (req, res) => {
     if(!req.account.emailVerified && !req.account.googleUid) return res.status(403).json({error:'Verify your email before booking.',code:'EMAIL_VERIFICATION_REQUIRED'});

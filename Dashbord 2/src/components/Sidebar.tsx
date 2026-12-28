@@ -1,5 +1,5 @@
 import api from "../../services/api";
-import { LayoutDashboard, Calendar, MessageSquare, DoorOpen, Users, Settings, X, Home, User, LogOut } from 'lucide-react';
+import { LayoutDashboard, Calendar, MessageSquare, Star, DoorOpen, Users, Settings, X, Home, User, LogOut } from 'lucide-react';
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 
@@ -13,6 +13,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
     { name: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
     { name: 'Bookings', icon: Calendar, path: '/bookings' },
     { name: 'Messages', icon: MessageSquare, path: '/messages' },
+    { name: 'Reviews', icon: Star, path: '/reviews' },
     { name: 'Rooms', icon: DoorOpen, path: '/rooms' },
     { name: 'Users', icon: Users, path: '/users' },
     { name: 'Settings', icon: Settings, path: '/settings' },

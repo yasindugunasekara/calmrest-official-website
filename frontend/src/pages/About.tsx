@@ -1,68 +1,51 @@
-import { useEffect } from 'react';
+import { BellRing, Bike, CarFront, Plane, Sparkles, Trees, Umbrella, Wifi } from 'lucide-react';
+import BookButton from '../components/BookButton';
+import PageIntro from '../components/PageIntro';
+import Photo from '../components/Photo';
+import Practical from '../components/Practical';
 import { useSectionTracking } from '../hooks/useSectionTracking';
 
-const About = () => {
-  // Section Tracking
+const included = [
+  { Icon: Wifi, name: 'Unlimited fast Wi-Fi', text: 'Free for every guest, and scored 10 out of 10 on Booking.com.' },
+  { Icon: CarFront, name: 'Free parking', text: 'Private parking at the house.' },
+  { Icon: Trees, name: 'Garden', text: 'Shade, palms and a place to sit.' },
+  { Icon: Umbrella, name: 'Terrace', text: 'Loungers and chairs under cover.' },
+  { Icon: Sparkles, name: 'Daily housekeeping', text: 'Your room is kept clean during your stay.' },
+  { Icon: BellRing, name: 'Room service', text: 'Ask us for what you need during your stay.' },
+  { Icon: Bike, name: 'Bike hire', text: 'Rent a bike and explore the coast.' },
+  { Icon: Plane, name: 'Airport shuttle', text: 'For a fee. Send your flight details for a price.' },
+];
+const photos = [['balcony', 'Balcony with a rocking chair and hanging plants'], ['bed-canopy', 'Wooden canopy bed with a mosquito net'], ['loungers', 'Green sun loungers on the covered terrace'], ['table', 'Table with a vase of white flowers'],
+  ['house-night', 'Calm Rest lit up at night'], ['lane', 'The lane to Calm Rest with palms and flowers'], ['veranda', 'Veranda opening onto garden chairs'], ['sunset', 'Beach at sunset near Calm Rest']];
+
+export default function About() {
   const storyRef = useSectionTracking('Our Story');
-
-  // Scroll to top when page loads
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-
-
-
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="relative h-96 flex items-center justify-center text-center text-white">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: 'url(https://res.cloudinary.com/dcgfwnzzr/image/upload/f_auto,q_auto,c_limit,w_1600/v1767077422/DSC00479_aifbwb.jpg)'
-          }}
-        />
-        <div className="absolute inset-0 bg-navy bg-opacity-70" />
-
-        <div className="relative z-10 max-w-4xl mx-auto px-4">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4 font-serif">
-            About Calm Rest
-          </h1>
-          <p className="text-xl text-white/90">
-            Plan your stay in Midigama, Ahangama.
-          </p>
+    <>
+      <PageIntro title="The house at Calm Rest" photo="aerial" alt="Calm Rest from above, among coconut palms">
+        <p>A small guesthouse in Midigama with balconies, a garden and a terrace. Come to surf, to work, or to do very little.</p>
+      </PageIntro>
+      <section ref={storyRef} className="wrap pb-20 sm:pb-28">
+        <h2 className="title mb-8">Photos</h2>
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          {photos.map(([name, alt]) => <div key={name} className="photo aspect-[3/4]"><Photo name={name} alt={alt} sizes="(min-width: 1024px) 285px, 50vw" /></div>)}
         </div>
       </section>
-
-      {/* Story Section */}
-      <section ref={storyRef} className="py-20">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-4xl font-bold mb-6 text-navy font-serif">Our hotel in Midigama</h2>
-              <p className="text-lg text-gray-700 leading-relaxed mb-6">Calm Rest is a guesthouse near Midigama Beach in Ahangama, on Sri Lanka’s south coast. Guests can relax in the garden or on the terrace. Browse the room photos and amenities to choose a room for your stay.</p>
-              <p className="text-lg text-gray-700"><a className="underline" href="/rooms">Compare rooms</a> or <a className="underline" href="/location">get directions to Calm Rest</a>.</p>
-            </div>
-            <div className="relative">
-              <img
-                src="https://res.cloudinary.com/dcgfwnzzr/image/upload/f_auto,q_auto,c_limit,w_1600/v1767077354/529911268_mdmgvu.jpg"
-                alt="Calm Rest in Midigama"
-                className="rounded-lg shadow-lg"
-              />
-            </div>
-          </div>
+      <section className="section bg-cream">
+        <div className="wrap">
+          <h2 className="title mb-8">What you get</h2>
+          <ul className="grid gap-x-12 sm:grid-cols-2">
+            {included.map(({ Icon, name, text }) => (
+              <li key={name} className="flex gap-4 border-t border-navy/15 py-5"><Icon size={26} strokeWidth={1.6} className="mt-0.5 shrink-0 text-gold-deep" aria-hidden="true" /><div><h3 className="text-xl">{name}</h3><p className="mt-1 text-stone-650">{text}</p></div></li>
+            ))}
+          </ul>
         </div>
       </section>
-
-      {/* Mission & Vision */}
-      {/* Values */}
-      {/* Timeline */}
-      {/* Team */}
-      {/* Stats */}
-      {/* Keep your existing JSX for these sections */}
-    </div>
+      <section className="section wrap max-w-[52rem]">
+        <h2 className="title mb-6">Times and house rules</h2>
+        <Practical />
+        <BookButton placement="house" className="btn-gold mt-10" />
+      </section>
+    </>
   );
-};
-
-export default About;
+}

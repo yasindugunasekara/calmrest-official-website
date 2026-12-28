@@ -1,10 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { render } from '../dist-ssr/prerender.js';
-import { pages, pageHead } from '../seo/site.js';
+import { llmsText, pages, pageHead } from '../seo/site.js';
 
 const shell = await readFile('dist/index.html', 'utf8');
 await writeFile('dist-ssr/shell.html', shell);
 await writeFile('dist/app.html', shell.replace('<!--seo-->', pageHead('/book')));
+await writeFile('dist/llms.txt', llmsText());
 for (const path of [...pages.keys(), '/404']) {
   if (path === '/rooms') continue; // The room catalogue is rendered at request time.
   const html = shell.replace('<!--seo-->', () => pageHead(path))

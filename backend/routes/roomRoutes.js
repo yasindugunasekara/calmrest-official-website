@@ -20,7 +20,7 @@ router.put('/:id',auth,admin,async(req,res)=>{
  const id=v.id(req.params.id),data=v.room(req.body);let room;
  const session=await Room.startSession();
  try {await session.withTransaction(async()=>{
- room=await Room.findOneAndUpdate({_id:id},{$inc:{bookingVersion:1}},{new:true,session});if(!room) v.fail('Room not found',404);
+ room=await Room.findOneAndUpdate({_id:id},{$inc:{bookingVersion:1}},{returnDocument:"after",session});if(!room) v.fail('Room not found',404);
  const active=await Booking.exists({$or:[{roomId:id},{roomId:{$exists:false},roomType:room.name}],status:{$nin:['Cancelled','Checked Out']},checkOut:{$gt:v.today()}}).session(session);
  if(active && (data.inventory<(room.inventory || 1) || data.name!==room.name)) v.fail('Cannot reduce inventory or rename a room with active reservations',409);
  Object.assign(room,data);await room.save({session});
@@ -30,7 +30,7 @@ router.put('/:id',auth,admin,async(req,res)=>{
 router.delete('/:id',auth,admin,async(req,res)=>{
  const id=v.id(req.params.id);const session=await Room.startSession();
  try {await session.withTransaction(async()=>{
- const room=await Room.findOneAndUpdate({_id:id},{$inc:{bookingVersion:1}},{new:true,session});if(!room) v.fail('Room not found',404);
+ const room=await Room.findOneAndUpdate({_id:id},{$inc:{bookingVersion:1}},{returnDocument:"after",session});if(!room) v.fail('Room not found',404);
  if(await Booking.exists({$or:[{roomId:id},{roomId:{$exists:false},roomType:room.name}],status:{$nin:['Cancelled','Checked Out']},checkOut:{$gt:v.today()}}).session(session)) v.fail('Cancel active reservations before deleting this room',409);
  await Room.deleteOne({_id:id},{session});
  });} finally {await session.endSession();}

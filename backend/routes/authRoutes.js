@@ -4,6 +4,11 @@ const User = require("../models/User");
 const v = require("../lib/validation");
 const { session, publicUser } = require("../lib/session");
 const auth = require("../middleware/authMiddleware");
+// Compared against when an account does not exist, so response time does not reveal registered emails.
+const absentPasswordHash = bcrypt.hashSync(
+  require("node:crypto").randomBytes(24).toString("hex"),
+  12,
+);
 router.post("/login", async (req, res) => {
   const email = v.email(req.body.email);
   if (
@@ -12,9 +17,11 @@ router.post("/login", async (req, res) => {
   )
     v.fail("Invalid email or password", 401);
   const user = await User.findOne({ email }).select("+password");
-  const valid =
-    user?.password && (await bcrypt.compare(req.body.password, user.password));
-  if (!valid) v.fail("Invalid email or password", 401);
+  const matches = await bcrypt.compare(
+    req.body.password,
+    user?.password || absentPasswordHash,
+  );
+  if (!user?.password || !matches) v.fail("Invalid email or password", 401);
   res.json(session(user));
 });
 router.post("/google", async (req, res) => {
@@ -92,8 +99,13 @@ router.post("/google", async (req, res) => {
 
 router.post("/forgot-password", async (req, res) => {
   const email = v.email(req.body.email);
-  const user = await User.findOne({ email, provider: "local" });
-  if (user) {
+  const user = await User.findOne({ email, provider: "local" }).select(
+    "+resetPasswordExpires",
+  );
+  // Links last 15 minutes. One sent in the last two minutes still works, so repeated
+  // requests cannot flood the inbox or keep cancelling the guest's current link.
+  const recentlySent = user?.resetPasswordExpires > Date.now() + 13 * 60000;
+  if (user && !recentlySent) {
     const { randomBytes, createHash } = require("node:crypto");
     const token = randomBytes(32).toString("hex");
     await User.updateOne(
@@ -140,7 +152,7 @@ router.post("/reset-password", async (req, res) => {
       $unset: { resetPasswordHash: 1, resetPasswordExpires: 1 },
       $inc: { tokenVersion: 1 },
     },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!user) v.fail("Invalid or expired reset link");
   res.json({
@@ -190,7 +202,7 @@ router.post("/verify-email/confirm", auth, async (req, res) => {
       $set: { emailVerified: true },
       $unset: { emailCodeHash: 1, emailCodeExpires: 1 },
     },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!user) {
     await User.updateOne(
@@ -213,7 +225,7 @@ router.patch("/me", auth, async (req, res) => {
   const user = await User.findByIdAndUpdate(
     req.user.id,
     { $set: data },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   res.json({ user: publicUser(user) });
 });

@@ -54,7 +54,7 @@ async function deliverPending() {
       const claimed = await EmailJob.findOneAndUpdate(
         { _id: job._id, status: job.status, updatedAt: job.updatedAt },
         { $set: { status: "sending" }, $inc: { attempts: 1 } },
-        { new: true },
+        { returnDocument: "after" },
       );
       if (!claimed) return;
       try {

@@ -1,80 +1,62 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap');
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/source-sans-3/wght.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
-  }
-  
-  body {
-    font-family: 'Montserrat', sans-serif;
-  }
-  
-  .font-serif {
-    font-family: 'Playfair Display', serif;
-  }
+  html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+  html, body, #root { min-height: 100%; width: 100%; }
+  body { @apply bg-white font-sans text-navy antialiased; margin: 0; overflow-x: clip; font-size: 1.1875rem; line-height: 1.6; }
+  h1, h2 { @apply font-serif font-medium; }
+  h3 { @apply font-sans font-semibold; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, a, input, select, textarea, summary { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid #7a6033; outline-offset: 3px; border-radius: 2px; }
+  ::selection { background: #e6dfd0; }
 }
 
 @layer components {
-  .btn-primary {
-    @apply bg-gold text-white px-6 py-3 rounded-full hover:bg-opacity-90 transition-all duration-300 font-medium;
-  }
-  
-  .btn-secondary {
-    @apply border-2 border-gold text-gold px-6 py-3 rounded-full hover:bg-gold hover:text-white transition-all duration-300 font-medium;
-  }
+  .wrap { @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8; }
+  .section { @apply py-20 sm:py-28; }
+  .display { @apply font-serif; font-size: clamp(2.6rem, 4.9vw, 4.1rem); line-height: 1.08; letter-spacing: -0.012em; }
+  .title { @apply font-serif; font-size: clamp(2.1rem, 3.9vw, 3.2rem); line-height: 1.15; }
+  .lead { @apply text-stone-650; font-size: clamp(1.25rem, 1.65vw, 1.375rem); line-height: 1.6; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded px-6 py-3 text-center text-[1.125rem] font-semibold leading-tight transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-gold { @apply btn bg-gold text-navy hover:bg-[#d2b988]; }
+  .btn-dark { @apply btn bg-navy text-white hover:bg-[#3a3731]; }
+  .btn-line { @apply btn border border-navy/40 text-navy hover:border-navy; }
+  .link { @apply font-semibold text-gold-deep underline decoration-gold decoration-1 underline-offset-4 transition-colors hover:text-navy; }
+  .label { @apply mb-1.5 block text-[1.0625rem] font-semibold text-navy; }
+  .field { @apply block min-h-12 w-full rounded border border-navy/50 bg-white px-3.5 py-2.5 text-[1.125rem] text-navy transition-colors placeholder:text-stone-500 hover:border-navy focus:border-gold-deep focus:outline-none focus:ring-1 focus:ring-gold-deep; }
+  .photo { @apply overflow-hidden rounded-md bg-sand; }
+  .photo > img { @apply h-full w-full object-cover; }
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
+.hide-scrollbar { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
 
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+.page-in { animation: page-in .4s ease-out; }
 
-::-webkit-scrollbar-thumb {
-  background: #c2a673;
-  border-radius: 4px;
-}
+/* Questions open smoothly where the browser supports it. */
+details.faq { interpolate-size: allow-keywords; }
+details.faq::details-content { height: 0; overflow: clip; transition: height .35s ease, content-visibility .35s allow-discrete; }
+details.faq[open]::details-content { height: auto; }
+details.faq summary { list-style: none; cursor: pointer; }
+details.faq summary::-webkit-details-marker { display: none; }
+details.faq summary svg { transition: transform .3s ease; }
+details.faq[open] summary svg { transform: rotate(45deg); }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #a08959;
-}
+.lightbox::backdrop { background: rgb(20 18 15 / .94); }
+.lightbox[open] { animation: page-in .25s ease-out; }
 
-/* Smooth transitions */
-* {
-  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-}
+.hotel-notices { position: fixed; top: 18px; right: 18px; width: min(420px, calc(100vw - 36px)); z-index: 100; display: grid; gap: 10px; pointer-events: none; }
+.hotel-notice { display: flex; align-items: center; gap: 14px; padding: 18px; background: #fff; color: #1e1e1e; border: 1px solid #c2a673; border-radius: 6px; box-shadow: 0 16px 40px #1e1e1e1f; animation: page-in .3s ease-out; pointer-events: auto; }
+.hotel-notice span { flex: 1; overflow-wrap: anywhere; }
+.hotel-notice svg { flex-shrink: 0; }
 
-/* Image hover effects */
-.hover-scale {
-  transition: transform 0.5s ease;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
-
-.hover-scale:hover {
-  transform: scale(1.05);
-}
-
-/* Loading animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.fade-in {
-  animation: fadeIn 0.6s ease-out;
-}
-.hotel-notices{position:fixed;top:18px;right:18px;left:auto;width:min(420px,calc(100vw - 36px));z-index:100000;display:grid;gap:10px;pointer-events:none}.hotel-notice{display:flex;align-items:center;gap:14px;padding:20px;background:#fffdf8;color:#213c37;border:1px solid #d6bd85;border-left:5px solid #aa8748;border-radius:16px;box-shadow:0 16px 48px #10262026;animation:hotel-enter .3s ease-out;pointer-events:auto}.hotel-notice span{flex:1;overflow-wrap:anywhere}.hotel-notice svg{flex-shrink:0}.hotel-success{animation:hotel-enter .5s ease-out}.hotel-check{animation:hotel-check .6s ease-out}@keyframes hotel-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes hotel-check{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-html,body,#root{min-height:100%;width:100%;}body{margin:0;overflow-x:clip;}button,a,input,select,textarea{touch-action:manipulation;}@media(max-width:640px){input,select,textarea{font-size:16px!important;}button{min-height:44px;}}

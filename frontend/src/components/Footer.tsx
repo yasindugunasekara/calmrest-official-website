@@ -1,106 +1,37 @@
+import { Link } from 'react-router-dom';
+import { address, mapsUrl, phone, phoneLabel, whatsappUrl } from '../../seo/facts.js';
 import { email } from '../../seo/site.js';
+import { trackEvent } from '../utils/analytics';
 
-import { Mail, Phone, MapPin } from 'lucide-react';
-import { useLanguage } from '../contexts/useLanguage';
+const link = 'inline-block py-1 text-white/90 underline-offset-4 transition-colors hover:text-gold hover:underline';
 
-const Footer = () => {
-  const { t } = useLanguage();
-
-
+export default function Footer() {
   return (
     <footer className="bg-navy text-white">
-
-
-      {/* Main Footer */}
-      <div className="py-16">
-        <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-4 gap-8">
-          {/* Brand */}
-          <div className="md:col-span-2">
-            <div className="flex items-center space-x-2 mb-6">
-              <div className="w-12 h-12  rounded-full flex items-center justify-center">
-                <img
-                  src="https://res.cloudinary.com/dcgfwnzzr/image/upload/f_auto,q_auto,c_limit,w_1600/v1760970811/calmrest_logo_vbuoxu.png"
-                  alt="Calm Rest logo"
-                  className="w-10 h-10 object-contain rounded-full"
-                  loading="lazy"
-                />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold font-serif">Calm Rest</h2>
-                <p className="text-sm text-gray-400">Midigama, Sri Lanka</p>
-              </div>
-            </div>
-            <p className="text-gray-300 mb-6 leading-relaxed">
-              Explore our rooms, check your dates or contact the hotel for directions to Midigama.
-            </p>
-            <div className="flex space-x-4">
-              <a href={"mailto:" + email} aria-label="Email Calm Rest" className="text-gray-400 hover:text-gold"><Mail size={24}/></a>
-              <a href="tel:+94785907779" aria-label="Call Calm Rest" className="text-gray-400 hover:text-gold"><Phone size={24}/></a>
-            </div>
-          </div>
-
-          {/* Contact Info */}
-          <div>
-            <h3 className="text-xl font-semibold mb-6 font-serif">{t('contactInfo')}</h3>
-            <div className="space-y-4">
-              <div className="flex items-start space-x-3">
-                <MapPin size={20} className="text-gold mt-1 flex-shrink-0" />
-                <div>
-                  <p className="text-gray-300"> Arachchi gedara</p>
-                  <p className="text-gray-300"> Midigama</p>
-                  <p className="text-gray-300">Ahangama</p>
-                </div>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone size={20} className="text-gold" />
-                <p className="text-gray-300">+94 785907779 (Call or WhatsApp)</p>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Mail size={20} className="text-gold" />
-                <p className="text-gray-300">{email}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h3 className="text-xl font-semibold mb-6 font-serif">Quick Links</h3>
-            <div className="space-y-3">
-              <a href="/rooms" className="block text-gray-300 hover:text-gold transition-colors">
-                Rooms & Suites
-              </a>
-              <a href="/services" className="block text-gray-300 hover:text-gold transition-colors">
-                Services
-              </a>
-              <a href="/about" className="block text-gray-300 hover:text-gold transition-colors">
-                About Us
-              </a>
-              <a href="/contact" className="block text-gray-300 hover:text-gold transition-colors">
-                Contact
-              </a>
-            </div>
-          </div>
+      <div className="wrap grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-12 lg:py-20">
+        <div className="sm:col-span-2 lg:col-span-5">
+          <p className="font-serif text-4xl font-medium">Calm Rest</p>
+          <p className="mt-4 max-w-[24rem] text-white/90">A small guesthouse in Midigama, a 6-minute walk from the beach on Sri Lanka’s south coast.</p>
         </div>
+        <address className="not-italic lg:col-span-4">
+          <h2 className="mb-3 font-sans text-lg font-semibold">Contact</h2>
+          <a href={whatsappUrl} className={link} onClick={() => trackEvent('whatsapp_click', { placement: 'footer' })}>WhatsApp {phoneLabel}</a><br />
+          <a href={'tel:' + phone} className={link}>Call {phoneLabel}</a><br />
+          <a href={'mailto:' + email} className={`${link} break-all`}>{email}</a><br />
+          <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={link} onClick={() => trackEvent('view_map', { map_service: 'google_maps' })}>
+            {address.street}, {address.town} {address.postcode}, {address.country}
+          </a>
+        </address>
+        <nav aria-label="Footer" className="lg:col-span-3">
+          <h2 className="mb-3 font-sans text-lg font-semibold">Explore</h2>
+          <ul className="grid grid-cols-2 gap-x-6">
+            {[['Rooms', '/rooms'], ['The house', '/about'], ['Location', '/location'], ['Reviews', '/testimonials'], ['Contact', '/contact'], ['My account', '/profile']].map(([name, href]) => (
+              <li key={href}><Link to={href} className={link}>{name}</Link></li>
+            ))}
+          </ul>
+        </nav>
       </div>
-
-      {/* Bottom Bar */}
-      <div className="border-t border-gray-800 py-6">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-400 text-sm">
-            © {new Date().getFullYear()} Calm Rest Hotel. All rights reserved.
-          </p>
-          <div className="flex space-x-6 mt-4 md:mt-0">
-            <a href="/contact" className="text-gray-400 hover:text-gold text-sm transition-colors">
-              Privacy questions
-            </a>
-            <a href="/contact" className="text-gray-400 hover:text-gold text-sm transition-colors">
-              Booking policies
-            </a>
-          </div>
-        </div>
-      </div>
+      <p className="wrap border-t border-white/15 py-6 text-base text-white/85">© {new Date().getFullYear()} Calm Rest, Midigama, Sri Lanka</p>
     </footer>
   );
-};
-
-export default Footer;
+}

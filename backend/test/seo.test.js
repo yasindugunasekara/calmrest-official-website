@@ -11,12 +11,12 @@ test('sitemap lists public pages and current rooms, without private or duplicate
   const id = '507f1f77bcf86cd799439011';
   const xml = buildSitemap([{ _id: id }, { _id: id }]);
   assert.match(xml, /xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9"/);
-  assert.equal((xml.match(/<loc>/g) || []).length, 8);
+  assert.equal((xml.match(/<loc>/g) || []).length, 7);
   assert.ok(xml.includes(`https://www.calmrestmidigama.com/rooms/${id}`));
   assert.doesNotMatch(xml, /admin|profile|login|register|\/api|\/book|write-review/);
   assert.throws(() => buildSitemap([{ _id: '</loc>' }]));
   assert.throws(() => buildSitemap({ error: 'Unavailable' }));
-  assert.equal((buildSitemap([]).match(/<loc>/g) || []).length, 7);
+  assert.equal((buildSitemap([]).match(/<loc>/g) || []).length, 6);
 });
 
 test('sitemap HTTP endpoint fetches rooms and handles outages without caching partial data', async t => {
@@ -49,8 +49,8 @@ test('admin and API responses declare noindex, including API errors', async () =
 
 test('crawler routing serves sitemap and robots separately from the SPA and excludes private pages', () => {
   const config = JSON.parse(read('frontend/vercel.json'));
-  assert.deepEqual(config.rewrites[0], { source: '/sitemap.xml', destination: '/api/sitemap' });
-  const spaPattern = new RegExp(`^${config.rewrites[1].source}$`);
+  assert.deepEqual(config.rewrites.find(rule => rule.source === '/sitemap.xml'), { source: '/sitemap.xml', destination: '/api/sitemap' });
+  const spaPattern = new RegExp(`^${config.rewrites.find(rule => rule.destination === '/api/room-page?view=list').source}$`);
   for (const path of ['/sitemap.xml', '/robots.txt', '/api/sitemap']) assert.equal(spaPattern.test(path), false);
   assert.equal(spaPattern.test('/rooms'), true);
   const privateRule = config.headers.find(rule => rule.headers.some(header => header.key === 'X-Robots-Tag'));
@@ -59,4 +59,48 @@ test('crawler routing serves sitemap and robots separately from the SPA and excl
   for (const path of ['/', '/rooms', '/contact', '/sitemap.xml']) assert.equal(privatePattern.test(path), false);
   assert.match(read('frontend/public/robots.txt'), /Sitemap: https:\/\/www.calmrestmidigama.com\/sitemap.xml/);
   assert.doesNotMatch(read('Dashbord 2/public/robots.txt'), /Disallow: \//);
+});
+
+test('guest API rewrites forward backend resources and leave frontend functions alone', () => {
+  const config = JSON.parse(read('frontend/vercel.json'));
+  const rewrite = config.rewrites.find(rule => rule.source.startsWith('/api/:resource'));
+  const route = new RegExp(`^${rewrite.source.replace(':resource', '').replace('/:path*', '(?:/.*)?')}$`);
+  for (const path of ['/api/rooms', '/api/rooms/507f1f77bcf86cd799439011', '/api/testimonials', '/api/auth/login']) {
+    assert.match(path, route);
+  }
+  for (const path of ['/api/sitemap', '/api/booking-redirect', '/api/room-page']) assert.doesNotMatch(path, route);
+  assert.equal(rewrite.destination, 'https://hotel-managment-system-six.vercel.app/api/:resource/:path*');
+});
+
+test('room pages describe rooms in server HTML and escape stored text', async () => {
+  const { roomBody, roomListBody } = await import('../../frontend/api/room-page.js');
+  const { pageHead } = await import('../../frontend/seo/site.js');
+  const room = { _id: '507f1f77bcf86cd799439011', name: '<img src=x onerror=alert(1)>', description: '</script><script>alert(1)</script>', bed: 'King Bed', guests: 2, size: '25', amenities: ['hotWater'], images: ['javascript:alert(1)'] };
+  for (const html of [roomBody(room), roomListBody([room]), pageHead('/rooms/' + room._id, room)]) {
+    assert.doesNotMatch(html, /<img src=x|<script>alert|src="javascript:/);
+  }
+  assert.match(roomBody(room), /Size: 25 m²/);
+  assert.match(roomBody(room), /Amenities: Hot water/);
+  assert.match(roomBody({ ...room, description: '' }), /up to 2 guests/);
+  assert.throws(() => roomListBody([{ _id: '"><script>', name: 'x' }]));
+});
+
+test('structured data is valid JSON and llms.txt carries the main hotel facts', async () => {
+  const { pages, pageHead, llmsText } = await import('../../frontend/seo/site.js');
+  for (const path of pages.keys()) {
+    const blocks = [...pageHead(path).matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/g)];
+    assert.ok(blocks.length, path);
+    for (const [, json] of blocks) assert.doesNotThrow(() => JSON.parse(json), path);
+  }
+  for (const fact of ['Midigama', '+94 78 590 7779', 'booking.com', 'Cash only']) assert.ok(llmsText().includes(fact), fact);
+});
+
+test('both websites send strict browser security headers', () => {
+  for (const file of ['frontend/vercel.json', 'Dashbord 2/vercel.json']) {
+    const headers = Object.fromEntries(JSON.parse(read(file)).headers.find(rule => rule.source === '/(.*)').headers.map(({ key, value }) => [key, value]));
+    assert.match(headers['Strict-Transport-Security'], /max-age=31536000/);
+    assert.equal(headers['X-Frame-Options'], 'DENY');
+    assert.match(headers['Content-Security-Policy'], /object-src 'none'.*frame-ancestors 'none'/);
+    assert.doesNotMatch(headers['Content-Security-Policy'].match(/script-src[^;]*/)[0], /unsafe|\*/);
+  }
 });

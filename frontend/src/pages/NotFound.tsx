@@ -1,24 +1,11 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
 
-const NotFound: React.FC = () => {
+export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-navy text-white text-center px-4">
-      <h1 className="text-9xl font-bold text-gold mb-4">404</h1>
-      <h2 className="text-3xl md:text-4xl font-serif mb-4">
-        Page Not Found
-      </h2>
-      <p className="text-gray-300 mb-8 max-w-md">
-        Sorry, the page you’re looking for doesn’t exist or has been removed.
-      </p>
-      <Link
-        to="/"
-        className="bg-gold text-white px-6 py-3 rounded-lg text-lg font-medium hover:bg-opacity-90 transition-all duration-300"
-      >
-        Return Home
-      </Link>
+    <div className="wrap max-w-[46rem] py-28">
+      <h1 className="display">This page isn’t here</h1>
+      <p className="lead mt-6">The link may be old or mistyped. The rooms and the map are a good place to continue.</p>
+      <div className="mt-9 flex flex-wrap gap-3"><Link to="/" className="btn-dark">Go to the home page</Link><Link to="/rooms" className="btn-line">See the rooms</Link></div>
     </div>
   );
-};
-
-export default NotFound;
+}

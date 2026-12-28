@@ -9,7 +9,7 @@ router.put('/',async(req,res)=>{
  if(data.website && !/^https:\/\//.test(data.website)) v.fail('Website must use HTTPS');
  for(const key of ['onlineBooking','autoConfirm','emailNotifications']) {if(typeof req.body[key]!=='boolean') v.fail(`${key} must be a boolean`);data[key]=req.body[key];}
  for(const key of ['checkInTime','checkOutTime']) {if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(req.body[key])) v.fail('Invalid check-in/out time');data[key]=req.body[key];}
- const settings=await Settings.findByIdAndUpdate('hotel',{$set:data},{new:true,upsert:true,runValidators:true});res.json(settings);
+ const settings=await Settings.findByIdAndUpdate('hotel',{$set:data},{returnDocument:"after",upsert:true,runValidators:true});res.json(settings);
 });
 router.post('/retry-emails',async(req,res)=>{await EmailJob.updateMany({status:'failed'},{$set:{attempts:0,status:'pending'}});await require('../config/mailer').deliverPending();res.json({success:true,remaining:await EmailJob.countDocuments({status:{$in:['failed','pending']}})});});
 module.exports=router;

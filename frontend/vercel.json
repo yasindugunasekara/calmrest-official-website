@@ -1,24 +1,78 @@
 {
-  "functions": { "api/room-page.js": { "includeFiles": "dist-ssr/shell.html" } },
+  "functions": {
+    "api/room-page.js": {
+      "includeFiles": "dist-ssr/shell.html"
+    }
+  },
   "redirects": [
-    { "source": "/:path*", "has": [{ "type": "host", "value": "calmrestmidigama.com" }], "destination": "https://www.calmrestmidigama.com/:path*", "permanent": true }
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "calmrestmidigama.com"
+        }
+      ],
+      "destination": "https://www.calmrestmidigama.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "destination": "/about",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/rooms", "destination": "/api/room-page?view=list" },
-    { "source": "/rooms/:id", "destination": "/api/room-page?view=detail&id=:id" },
-    { "source": "/about", "destination": "/about.html" },
-    { "source": "/location", "destination": "/location.html" },
-    { "source": "/contact", "destination": "/contact.html" },
-    { "source": "/testimonials", "destination": "/testimonials.html" },
-    { "source": "/services", "destination": "/services.html" },
-    { "source": "/book", "destination": "/api/booking-redirect" },
-    { "source": "/:page(login|register|forgot-password|reset-password|profile|write-review)", "destination": "/app.html" }
+    {
+      "source": "/api/:resource(rooms|testimonials|auth|users|bookings|messages|settings|health)/:path*",
+      "destination": "https://hotel-managment-system-six.vercel.app/api/:resource/:path*"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/rooms",
+      "destination": "/api/room-page?view=list"
+    },
+    {
+      "source": "/rooms/:id",
+      "destination": "/api/room-page?view=detail&id=:id"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/location",
+      "destination": "/location.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/testimonials",
+      "destination": "/testimonials.html"
+    },
+    {
+      "source": "/book",
+      "destination": "/api/booking-redirect"
+    },
+    {
+      "source": "/:page(login|register|forgot-password|reset-password|profile|write-review)",
+      "destination": "/app.html"
+    }
   ],
   "headers": [
     {
       "source": "/(login|register|forgot-password|reset-password|profile|book|write-review|404|admin|dashboard|api)(/.*)?",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
     },
     {
       "source": "/assets/(.*)",
@@ -26,6 +80,24 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/photos/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
         }
       ]
     },
@@ -50,7 +122,15 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://upload-widget.cloudinary.com https://widget.cloudinary.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' https:; frame-src https://www.google.com https://accounts.google.com https://*.firebaseapp.com https://widget.cloudinary.com https://upload-widget.cloudinary.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: data:; connect-src 'self' https://*.googleapis.com https://apis.google.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-src https://www.google.com https://accounts.google.com https://hotel-managmnet-website.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
         }
       ]
     }

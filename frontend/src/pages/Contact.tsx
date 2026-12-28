@@ -1,228 +1,70 @@
+import { useState } from 'react';
+import { phone, phoneLabel, whatsappUrl } from '../../seo/facts.js';
 import { email } from '../../seo/site.js';
-import {notify} from '../lib/notify';
-import { API_BASE_URL } from "../lib/api";
-import React, { useState, useEffect } from "react";
-import { Phone, Mail, MapPin, Send } from "lucide-react";
-import axios from "axios";
-import { trackEvent } from "../utils/analytics";
+import PageIntro from '../components/PageIntro';
+import { API_BASE_URL, apiFetch } from '../lib/api';
+import { trackEvent } from '../utils/analytics';
 
-const Contact = () => {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    message: "",
+const empty = { fullName: '', email: '', phone: '', message: '' };
+
+export default function Contact() {
+  const [form, setForm] = useState(empty);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [error, setError] = useState('');
+  const field = (name: keyof typeof empty) => ({
+    id: name, name, value: form[name], className: 'field',
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [name]: event.target.value }),
   });
 
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-
-  // Scroll to top when page loads
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setSuccess(false);
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setStatus('sending');
+    setError('');
     try {
-      await axios.post(`${API_BASE_URL}/messages`, formData);
-      trackEvent("generate_lead", { form_type: "contact" });
-      setSuccess(true);
-      setFormData({
-        fullName: "",
-        email: "",
-        phone: "",
-        message: "",
-      });
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "Unable to send your question. Please try again.");
-      setSuccess(false);
-    } finally {
-      setLoading(false);
-      // Hide success after 3 seconds
-      setTimeout(() => setSuccess(false), 3000);
+      await apiFetch(`${API_BASE_URL}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+      trackEvent('generate_lead', { form_type: 'contact' });
+      setForm(empty);
+      setStatus('sent');
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'Your message was not sent. Please try again.');
+      setStatus('idle');
     }
-  };
-
-  const contactInfo = [
-    {
-      icon: <Phone className="w-6 h-6" />,
-      title: "Phone",
-      details: ["+94 785907779 (Call or WhatsApp)"],
-      action: "Call Now", href: "tel:+94785907779",
-    },
-    {
-      icon: <Mail className="w-6 h-6" />,
-      title: "Email",
-      details: [email],
-      action: "Send Email", href: "mailto:" + email,
-    },
-    {
-      icon: <MapPin className="w-6 h-6" />,
-      title: "Address",
-      details: [
-        "Arachchi gedara",
-        "Midigama, Ahangama",
-        "Sri Lanka",
-      ],
-      action: "Get Directions", href: "/location",
-    },
-  ];
+  }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="relative h-96 flex items-center justify-center text-center text-white">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage:
-              "url(https://images.pexels.com/photos/1134176/pexels-photo-1134176.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1)",
-          }}
-        />
-        <div className="absolute inset-0 bg-black bg-opacity-60" />
-        <div className="relative z-10 max-w-4xl mx-auto px-4">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4 font-serif">
-            Contact Calm Rest in Midigama
-          </h1>
-          <p className="text-xl text-white/90">
-            Send us a message and we'll respond as soon as possible
-          </p>
+    <>
+      <PageIntro title="Contact Calm Rest" photo="table" alt="Table with fresh flowers in soft light">
+        <p>WhatsApp is the quickest way to reach us. Ask about rooms, arrival times or transport.</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href={whatsappUrl} className="btn-gold" onClick={() => trackEvent('whatsapp_click', { placement: 'contact' })}>Message us on WhatsApp</a>
+          <a href={'tel:' + phone} className="btn-line">Call {phoneLabel}</a>
         </div>
-      </section>
-
-      {/* Contact Information Cards */}
-      <section className="py-16 bg-cream">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid md:grid-cols-3 gap-6">
-            {contactInfo.map((info, index) => (
-              <div
-                key={index}
-                className="bg-white rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow duration-300 text-center"
-              >
-                <div className="bg-gold p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center text-white">
-                  {info.icon}
-                </div>
-                <h3 className="text-xl font-semibold text-navy mb-3">
-                  {info.title}
-                </h3>
-                <div className="space-y-1 mb-4">
-                  {info.details.map((detail, detailIndex) => (
-                    <p key={detailIndex} className="text-gray-600 text-sm">
-                      {detail}
-                    </p>
-                  ))}
-                </div>
-                <a href={info.href} className="text-gold hover:text-navy transition-colors font-medium text-sm">
-                  {info.action}
-                </a>
-              </div>
-            ))}
+      </PageIntro>
+      <section className="section bg-cream">
+        <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-4">
+            <h2 className="title">Send a message</h2>
+            <p className="lead mt-5">We reply by email. You can also write to us directly.</p>
+            <a href={'mailto:' + email} className="link mt-3 inline-block [overflow-wrap:anywhere]">{email}</a>
           </div>
+          {status === 'sent' ? (
+            <div role="status" className="page-in rounded-md bg-white p-8 lg:col-span-7 lg:col-start-6">
+              <h3 className="text-3xl">Message sent</h3>
+              <p className="mt-3 text-stone-650">Thank you. We will reply to the email address you gave us.</p>
+              <button type="button" className="link mt-6" onClick={() => setStatus('idle')}>Send another message</button>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
+              <div><label htmlFor="fullName" className="label">Your name</label><input {...field('fullName')} type="text" autoComplete="name" maxLength={160} required /></div>
+              <div><label htmlFor="email" className="label">Email</label><input {...field('email')} type="email" autoComplete="email" maxLength={254} required /></div>
+              <div className="sm:col-span-2"><label htmlFor="phone" className="label">Phone or WhatsApp (optional)</label><input {...field('phone')} type="tel" autoComplete="tel" maxLength={40} /></div>
+              <div className="sm:col-span-2"><label htmlFor="message" className="label">Message</label><textarea {...field('message')} rows={6} maxLength={5000} required /></div>
+              {error && <p role="alert" className="text-red-700 sm:col-span-2">{error}</p>}
+              <div className="sm:col-span-2"><button disabled={status === 'sending'} className="btn-dark w-full sm:w-auto">{status === 'sending' ? 'Sending…' : 'Send message'}</button></div>
+            </form>
+          )}
         </div>
       </section>
-
-      {/* Contact Form */}
-      <section className="py-20">
-        <div className="max-w-3xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-navy mb-6 font-serif text-center">
-            Get in Touch
-          </h2>
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Full Name *
-              </label>
-              <input
-                type="text"
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleInputChange}
-                required
-                placeholder="Enter your full name"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address *
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                required
-                placeholder="Enter your email"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Phone
-              </label>
-              <input
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleInputChange}
-                placeholder="Enter your phone number"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Message *
-              </label>
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleInputChange}
-                required
-                rows={5}
-                placeholder="Your message..."
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent resize-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-gold text-white py-3 px-6 rounded-lg hover:bg-opacity-90 transition-all duration-300 font-medium flex items-center justify-center space-x-2"
-            >
-              {loading ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                  <span>Sending...</span>
-                </>
-              ) : success ? (
-                <span className="text-green-200 flex items-center space-x-2">
-                  ✅ <span>Message Sent!</span>
-                </span>
-              ) : (
-                <>
-                  <Send className="w-5 h-5" />
-                  <span>Send Message</span>
-                </>
-              )}
-            </button>
-          </form>
-        </div>
-      </section>
-    </div>
+    </>
   );
-};
-
-export default Contact;
+}

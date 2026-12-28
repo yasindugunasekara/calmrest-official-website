@@ -13,7 +13,7 @@ const date=(offset)=>new Date(Date.now()+offset*86400000).toISOString().slice(0,
 const stay=(extra={})=>({firstName:'Test',lastName:'Guest',email:'guest@example.test',roomId,roomType:'Garden Room',checkIn:date(5),checkOut:date(7),guests:2,totalPrice:1,...extra});
 const book=(body)=>call('post','/api/bookings',userToken).set('Idempotency-Key',randomUUID()).send(body);
 before(async()=>{
- process.env.FIREBASE_PROJECT_ID='test-project';process.env.JWT_SECRET='test-secret-only-'.repeat(4);process.env.SMTP_USER='sender@example.test';process.env.SMTP_PASS='fake-only';process.env.ADMIN_NOTIFICATION_EMAIL='calmrestmidigama2017@gmail.com';process.env.ALLOWED_ORIGINS='https://hotel.example.test';
+ process.env.FIREBASE_PROJECT_ID='test-project';process.env.DIRECT_BOOKING='true';process.env.JWT_SECRET='test-secret-only-'.repeat(4);process.env.SMTP_USER='sender@example.test';process.env.SMTP_PASS='fake-only';process.env.ADMIN_NOTIFICATION_EMAIL='calmrestmidigama2017@gmail.com';process.env.ALLOWED_ORIGINS='https://hotel.example.test';
  nodemailer.createTransport=()=>({sendMail:async message=>{delivery.push(message);return {messageId:'test-only'};}});
  const binary=process.env.MONGOMS_SYSTEM_BINARY?{systemBinary:process.env.MONGOMS_SYSTEM_BINARY,checkMD5:false}:undefined;
  repl=await MongoMemoryReplSet.create({binary,replSet:{count:1}});process.env.MONGO_URI=repl.getUri('isolated_hotel_tests');
@@ -97,6 +97,11 @@ test('questions validate input, email the owner, and persist read status',async(
  assert.equal((await call('get','/api/messages',adminToken)).body.data[0].isRead,true);
  assert.ok(delivery.find(m=>m.to==='calmrestmidigama2017@gmail.com' && m.text.includes('airport pickup')));
 });
+test('direct bookings are refused unless switched on, because guests book on Booking.com',async t=>{
+ t.after(()=>{process.env.DIRECT_BOOKING='true';});
+ for(const value of [undefined,'false']){if(value===undefined) delete process.env.DIRECT_BOOKING;else process.env.DIRECT_BOOKING=value;
+  for(const token of [undefined,userToken,adminToken]) {const response=await call('post','/api/bookings',token).send(stay()).expect(403);assert.equal(response.body.code,'BOOK_ON_BOOKING_COM');}}
+});
 test('settings persist and disabling online bookings is enforced',async()=>{
  const settings={hotelName:'Calm Rest',phone:'',address:'',email:'owner@example.test',website:'https://hotel.example.test',onlineBooking:false,autoConfirm:false,emailNotifications:true,checkInTime:'14:00',checkOutTime:'11:00'};
  await call('put','/api/settings',adminToken).send(settings).expect(200);assert.equal((await call('get','/api/settings',adminToken)).body.onlineBooking,false);
@@ -105,6 +110,22 @@ test('settings persist and disabling online bookings is enforced',async()=>{
 test('reviews reject out-of-range ratings and missing fields',async()=>{
  const review={name:'Jane',country:'LK',rating:6,reviewTitle:'Stay',review:'Lovely stay',roomType:'Garden',stayDuration:'2 nights'};
  await call('post','/api/testimonials').send(review).expect(400);await call('post','/api/testimonials').send({...review,rating:5}).expect(201);
+});
+test('public reviews stay hidden until an administrator approves them',async()=>{
+ const Testimonial=require('../models/Testimonial');await Testimonial.deleteMany({});
+ const review={name:'Spam',country:'LK',rating:5,reviewTitle:'Buy now',review:'Unchecked text',roomType:'Garden',stayDuration:'2 nights'};
+ await call('post','/api/testimonials').send({...review,approved:true}).expect(201);
+ assert.equal((await call('get','/api/testimonials').expect(200)).body.length,0);
+ await call('get','/api/testimonials/all').expect(401);await call('get','/api/testimonials/all',userToken).expect(403);
+ const [pending]=(await call('get','/api/testimonials/all',adminToken).expect(200)).body;assert.equal(pending.approved,false);
+ const path='/api/testimonials/'+pending._id;
+ await call('patch',path).send({approved:true}).expect(401);await call('patch',path,userToken).send({approved:true}).expect(403);await call('patch',path,adminToken).send({approved:'yes'}).expect(400);
+ await call('patch',path,adminToken).send({approved:true}).expect(200);
+ const [shown]=(await call('get','/api/testimonials').expect(200)).body;assert.equal(shown.name,'Spam');assert.equal(shown.approved,undefined);
+ await Testimonial.collection.insertOne({...review,name:'Earlier guest',createdAt:new Date()});
+ assert.equal((await call('get','/api/testimonials')).body.length,2);
+ await call('delete',path,userToken).expect(403);await call('delete',path,adminToken).expect(200);
+ assert.equal((await call('get','/api/testimonials')).body.length,1);
 });
 test('logout revokes issued tokens and deleted accounts lose access',async()=>{
  await call('post','/api/auth/logout',userToken).expect(200);await call('get','/api/auth/me',userToken).expect(401);
@@ -123,6 +144,8 @@ test('password recovery sends a single-use link, hides account existence, and re
  assert.equal(await require('../models/EmailJob').countDocuments(),before);
  const known=await call('post','/api/auth/forgot-password').send({email:'guest@example.test'}).expect(200);
  assert.equal(unknown.body.message,known.body.message);
+ await call('post','/api/auth/forgot-password').send({email:'guest@example.test'}).expect(200);
+ assert.equal(await require('../models/EmailJob').countDocuments({subject:'Reset your Calm Rest password'}),1,'a repeat request must not send another email');
  const job=await require('../models/EmailJob').findOne({subject:'Reset your Calm Rest password'}).sort({createdAt:-1});
  const link=job.text.match(/https:\/\/[^\s]+/)[0];const token=new URL(link).searchParams.get('token');assert.equal(token.length,64);
  const user=await require('../models/User').findOne({email:'guest@example.test'}).select('+resetPasswordHash');assert.notEqual(user.resetPasswordHash,token);

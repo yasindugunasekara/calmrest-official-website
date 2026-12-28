@@ -3,7 +3,7 @@ const Booking=require('../models/Booking');
 const v=require('./validation');
 const active=['Pending','Confirmed','Checked In'];
 async function reserve(body,session,existingId) {
- const room=await Room.findOneAndUpdate(body.roomId ? {_id:v.id(String(body.roomId))} : {name:v.text(body.roomType,'Room',120)},{$inc:{bookingVersion:1}},{new:true,session});
+ const room=await Room.findOneAndUpdate(body.roomId ? {_id:v.id(String(body.roomId))} : {name:v.text(body.roomType,'Room',120)},{$inc:{bookingVersion:1}},{returnDocument:"after",session});
  if(!room) v.fail('Room not found',404);
  const dates=v.dates(body.checkIn,body.checkOut,Boolean(existingId));
  const guests=v.number(body.guests,'Guests',1,room.guests || 1,true);

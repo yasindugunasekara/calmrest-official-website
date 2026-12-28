@@ -20,6 +20,7 @@ import Navbar from "./components/Navbar";
 const Dashboard = lazy(() => import("./components/Dashboard"));
 const Bookings = lazy(() => import("./components/Bookings"));
 const Messages = lazy(() => import("./components/Messages"));
+const Reviews = lazy(() => import("./components/Reviews"));
 const Rooms = lazy(() => import("./components/Rooms"));
 const UsersPage = lazy(() => import("./components/UsersPage"));
 const SettingsPage = lazy(() => import("./components/SettingsPage"));
@@ -146,6 +147,19 @@ function App() {
               <ProtectedRoute>
                 <DashboardLayout>
                   <Messages />
+                </DashboardLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Reviews */}
+
+          <Route
+            path="/reviews"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
+                  <Reviews />
                 </DashboardLayout>
               </ProtectedRoute>
             }

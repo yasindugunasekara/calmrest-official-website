@@ -1,246 +1,75 @@
-import {notify} from '../lib/notify';
-import { API_BASE_URL, apiFetch } from "../lib/api";
-import React, { useState, useEffect, useRef } from "react";
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Star } from 'lucide-react';
+import { countries } from '../data/countries';
+import { useRooms } from '../hooks/useRooms';
+import { API_BASE_URL, apiFetch } from '../lib/api';
+import { trackEvent } from '../utils/analytics';
 
-import { categories } from "../data/roomsData";
-import { trackEvent } from "../utils/analytics";
+const empty = { name: '', country: '', reviewTitle: '', review: '', roomType: '', nights: '' };
 
-const WriteReview = () => {
-
-  const [name, setName] = useState("");
-  const [country, setCountry] = useState("");
-  const [review, setReview] = useState("");
+export default function WriteReview() {
+  const { rooms } = useRooms();
+  const [form, setForm] = useState(empty);
   const [rating, setRating] = useState(5);
-  const [reviewTitle, setReviewTitle] = useState("");
-  const [roomType, setRoomType] = useState("");
-  const [stayDuration, setStayDuration] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [error, setError] = useState('');
+  const field = (name: keyof typeof empty) => ({
+    id: name, name, value: form[name], className: 'field', required: true,
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [name]: event.target.value }),
+  });
 
-  const wrapperRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
-  // Hide suggestions when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        wrapperRef.current &&
-        !wrapperRef.current.contains(event.target as Node)
-      ) {
-        setShowSuggestions(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
-  // Submit handler
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const newReview = {
-      name,
-      country,
-      rating,
-      reviewTitle,
-      review,
-      roomType,
-      stayDuration,
-      date: new Date().toISOString(),
-    };
-
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setStatus('sending');
+    setError('');
+    const { nights, ...review } = form;
     try {
-      setLoading(true);
-
-      const res = await apiFetch(`${API_BASE_URL}/testimonials/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(newReview),
+      await apiFetch(`${API_BASE_URL}/testimonials`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...review, rating, stayDuration: `${nights} ${nights === '1' ? 'night' : 'nights'}` }),
       });
-
-      if (!res.ok) {
-        throw new Error("Failed to submit review");
-      }
-
-      trackEvent("submit_review", { room_type: roomType, rating: rating });
-      const data = await res.json();
-      console.log("Review saved:", data);
-
-      notify("✅ Review submitted successfully!");
-
-      // Clear form
-      setName("");
-      setCountry("");
-      setReview("");
-      setRating(5);
-      setReviewTitle("");
-      setRoomType("");
-      setStayDuration("");
-    } catch (err) {
-      console.error(err);
-      notify("❌ Failed to submit review. Please try again.");
-    } finally {
-      setLoading(false);
+      trackEvent('submit_review', { room_type: form.roomType, rating });
+      setForm(empty);
+      setStatus('sent');
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'Your review was not sent. Please try again.');
+      setStatus('idle');
     }
-  };
-
-  const countries = [
-    "United States", "Canada", "United Kingdom", "Australia", "India",
-    "Germany", "France", "Japan", "China", "Brazil",
-    "Mexico", "Italy", "South Korea", "Russia", "South Africa",
-    "Spain", "Netherlands", "Sweden", "Switzerland", "New Zealand",
-    "Norway", "Denmark", "Finland", "Ireland", "Singapore", "Malaysia",
-    "Thailand", "Indonesia", "Philippines", "Vietnam", "Argentina",
-    "Chile", "Colombia", "Peru", "Venezuela", "Saudi Arabia",
-    "United Arab Emirates", "Turkey", "Egypt", "Nigeria", "Kenya",
-    "Ethiopia", "Pakistan", "Bangladesh", "Sri Lanka",
-  ];
+  }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-cream p-4">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white p-8 rounded-lg shadow-md w-full max-w-4xl flex flex-col md:flex-row md:space-x-8 -translate-y-7"
-      >
-        <div className="flex-1">
-          <h2 className="text-2xl font-bold mb-4">Write Your Review</h2>
-
-          <label className="block mb-2">Name</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="border p-2 mb-4 w-full"
-            placeholder="Your Name"
-            required
-          />
-
-          <label className="block mb-2">Country</label>
-          <div className="relative" ref={wrapperRef}>
-            <input
-              type="text"
-              value={country}
-              onChange={(e) => {
-                setCountry(e.target.value);
-                setShowSuggestions(true);
-              }}
-              className="border p-2 mb-4 w-full rounded focus:outline-none focus:ring-2 focus:ring-gold"
-              placeholder="Your Country"
-              required
-            />
-
-            {showSuggestions && country && (
-              <div className="absolute top-full left-0 w-full bg-white border rounded shadow-lg z-10 max-h-48 overflow-y-auto">
-                {countries
-                  .filter((c) =>
-                    c.toLowerCase().includes(country.toLowerCase())
-                  )
-                  .slice(0, 50)
-                  .map((suggestion, index) => (
-                    <div
-                      key={index}
-                      className="p-2 hover:bg-gold hover:text-white cursor-pointer"
-                      onClick={() => {
-                        setCountry(suggestion);
-                        setShowSuggestions(false); // ✅ hide dropdown
-                      }}
-                    >
-                      {suggestion}
-                    </div>
-                  ))}
+    <div className="wrap max-w-[52rem] py-8 sm:py-12">
+      <Link to="/testimonials" className="inline-flex min-h-11 items-center gap-2 text-stone-650 hover:text-navy"><ArrowLeft size={18} aria-hidden="true" />All reviews</Link>
+      {status === 'sent' ? (
+        <div role="status" className="page-in py-16"><h1 className="display">Thank you</h1><p className="lead mt-5">Your review will appear on the website once we have checked it.</p><Link to="/" className="btn-dark mt-8">Go to the home page</Link></div>
+      ) : (
+        <>
+          <h1 className="display mt-4">How was your stay?</h1>
+          <form onSubmit={submit} className="mt-10 grid gap-6 sm:grid-cols-2">
+            <fieldset className="sm:col-span-2">
+              <legend className="label">Your rating</legend>
+              <div className="flex">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <label key={star} className="cursor-pointer rounded p-1.5 focus-within:outline focus-within:outline-2 focus-within:outline-gold-deep">
+                    <input type="radio" name="rating" value={star} checked={rating === star} onChange={() => setRating(star)} className="sr-only" />
+                    <Star size={34} strokeWidth={1.4} aria-hidden="true" className={`transition-colors ${star <= rating ? 'fill-gold text-gold' : 'text-navy/30'}`} /><span className="sr-only">{star} {star === 1 ? 'star' : 'stars'}</span>
+                  </label>
+                ))}
               </div>
-            )}
-          </div>
-
-          <label className="block mb-2">Rating (1-5)</label>
-          <input
-            type="number"
-            min={1}
-            max={5}
-            value={rating}
-            onChange={(e) => setRating(Number(e.target.value))}
-            className="border p-2 mb-4 w-full"
-            required
-          />
-
-          <label className="block mb-2">Review Title</label>
-          <input
-            type="text"
-            value={reviewTitle}
-            onChange={(e) => setReviewTitle(e.target.value)}
-            className="border p-2 mb-4 w-full"
-            placeholder="Review Title"
-            required
-          />
-        </div>
-
-        <div className="flex-1">
-          <label className="block mb-2">Review</label>
-          <textarea
-            value={review}
-            onChange={(e) => setReview(e.target.value)}
-            className="border p-2 mb-4 w-full"
-            rows={5}
-            placeholder="Write your review here..."
-            required
-          />
-
-          <label className="block mb-2">Room Type</label>
-          <select
-            value={roomType}
-            onChange={(e) => setRoomType(e.target.value)}
-            className="border p-2 mb-4 w-full"
-            required
-          >
-            <option value="" disabled>
-              Select Room Type
-            </option>
-            {categories
-              .filter((category) => category.id !== "all")
-              .map((category, index) => (
-                <option key={index} value={category.name}>
-                  {category.name}
-                </option>
-              ))}
-          </select>
-
-          <label className="block mb-2">Stay Duration (in days)</label>
-          <input
-            type="number"
-            min={1}
-            value={stayDuration}
-            onChange={(e) => setStayDuration(e.target.value)}
-            className="border p-2 mb-4 w-full"
-            placeholder="Number of days"
-            required
-          />
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-gold text-white px-4 py-2 rounded hover:bg-opacity-90 w-full"
-          >
-            {loading ? "Submitting..." : "Submit Review"}
-          </button>
-        </div>
-      </form>
-
-      <button
-        onClick={() => (window.location.href = "/testimonials")}
-        className="mt-4 text-navy px-4 py-2 rounded hover:text-opacity-80 flex items-center justify-center"
-      >
-        <span className="mr-2">←</span>
-        Back to Reviews
-      </button>
+            </fieldset>
+            <div><label htmlFor="name" className="label">Your name</label><input {...field('name')} type="text" autoComplete="name" maxLength={160} /></div>
+            <div><label htmlFor="country" className="label">Country</label><input {...field('country')} type="text" list="countries" autoComplete="country-name" maxLength={80} /></div>
+            <div><label htmlFor="roomType" className="label">Room</label><select {...field('roomType')}><option value="" disabled>Choose a room</option>{(rooms ?? []).map((room) => <option key={room._id}>{room.name}</option>)}<option>Not sure</option></select></div>
+            <div><label htmlFor="nights" className="label">Nights</label><input {...field('nights')} type="number" inputMode="numeric" min={1} max={365} /></div>
+            <div className="sm:col-span-2"><label htmlFor="reviewTitle" className="label">Title</label><input {...field('reviewTitle')} type="text" maxLength={160} /></div>
+            <div className="sm:col-span-2"><label htmlFor="review" className="label">Your review</label><textarea {...field('review')} rows={6} maxLength={3000} /></div>
+            <datalist id="countries">{countries.map((country) => <option key={country} value={country} />)}</datalist>
+            {error && <p role="alert" className="text-red-700 sm:col-span-2">{error}</p>}
+            <div className="sm:col-span-2"><button disabled={status === 'sending'} className="btn-dark w-full sm:w-auto">{status === 'sending' ? 'Sending…' : 'Send review'}</button></div>
+          </form>
+        </>
+      )}
     </div>
   );
-};
-
-export default WriteReview;
+}

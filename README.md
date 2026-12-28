@@ -20,14 +20,16 @@ MongoDB must support transactions: use Atlas or a replica set. Reservation creat
 
 - Frontend and admin: `npm run lint`, `npm run build` (includes strict TypeScript checking).
 - Backend: `npm test`. Tests start a disposable MongoDB replica set and mock email transport; they never write to production or send guest emails. To use an installed MongoDB binary, set `MONGOMS_SYSTEM_BINARY`; otherwise MongoMemoryServer downloads a binary.
-- Each application: `npm audit --omit=dev`. Production dependencies had no reported vulnerabilities at release validation. Some development tooling dependencies still have moderate advisories; avoid exposing development servers publicly and review upstream updates.
+- Each application: `npm audit --omit=dev`. A full `npm audit` reported no vulnerabilities in any application on 28 December 2026.
 - GitHub Actions runs these checks for main pushes and pull requests.
 
 ## Search indexing
 
-The guest site's `/sitemap.xml` is served by `frontend/api/sitemap.js` through a Vercel rewrite. It includes the seven main public pages and every room returned by the public `/api/rooms` catalogue, using `/rooms/:id` URLs. The function uses the frontend project's `VITE_API_BASE_URL` environment variable (or the existing production API URL by default), with an eight-second timeout and one-hour CDN cache. It returns an uncached 503 during catalogue failures so crawlers retry instead of receiving an incomplete sitemap. Run `vercel dev` to exercise this function locally; plain `vite` only serves the React app.
+The guest site's `/sitemap.xml` is served by `frontend/api/sitemap.js` through a Vercel rewrite. It includes the six main public pages and every room returned by the public `/api/rooms` catalogue, using `/rooms/:id` URLs. The function uses the frontend project's `VITE_API_BASE_URL` environment variable (or the existing production API URL by default), with an eight-second timeout and one-hour CDN cache. It returns an uncached 503 during catalogue failures so crawlers retry instead of receiving an incomplete sitemap. Run `vercel dev` to exercise this function locally; plain `vite` only serves the React app.
 
 The guest `robots.txt` advertises the sitemap. Authentication, account, booking, review submission, and admin paths receive `X-Robots-Tag: noindex` in the guest deployment. React navigation also updates the robots meta tag for private and unknown routes. The separate admin deployment has a noindex header on every response and a matching HTML meta tag. The API has noindex headers in Express and Vercel configuration. Crawling remains allowed so search engines can read these directives. These rules prevent indexing by compliant search engines; sensitive API operations still require authentication and the administrator role. They do not conceal endpoint addresses or replace authorization.
+
+Hotel facts such as address, check-in times, payment and services live in `frontend/seo/facts.js`. Every page, the structured data and `/llms.txt` (a plain-text summary for AI assistants, written at build time) read them from there. `/rooms` and `/rooms/:id` are rendered with room details on the server by `frontend/api/room-page.js`. House photos are in `frontend/public/photos`.
 
 Deploy the frontend, dashboard, and backend changes to activate their respective rules. Submit `https://www.calmrestmidigama.com/sitemap.xml` to Google Search Console after deployment; inclusion in a sitemap does not guarantee indexing or search rankings.
 
@@ -35,11 +37,13 @@ Deploy the frontend, dashboard, and backend changes to activate their respective
 
 Public registration always creates guests. Only an existing authenticated administrator may call `POST /api/users/admin`. Google sign-in requires a signed Firebase ID token, verified against Google's keys, project audience, issuer, expiration and provider; supplied email addresses alone cannot sign in. Existing local accounts are never implicitly linked to Google identities. JWT authorization looks up the current account and role; logout revokes previously issued tokens for that account. Configure a random JWT secret of at least 32 characters. Password recovery uses 15-minute hashed single-use tokens; successful reset revokes existing sessions. Configure `FRONTEND_URL` if password reset links should target a different public site.
 
-Bookings support guest checkout with validated dates, guest limits, server-calculated prices, and request idempotency. New bookings start Pending unless auto-confirm is enabled. Admins can confirm, check in/out, cancel, and delete bookings. Closed bookings cannot be reopened. The application reserves rooms; it does not collect online payments. Dashboard value charts show reservation value, not settled payments, and omit unknown historical prices rather than inventing rates.
+Guests book on Booking.com only: every booking button goes there, and `POST /api/bookings` returns 403 unless `DIRECT_BOOKING=true` is set on the backend. When it is switched on, bookings support guest checkout with validated dates, guest limits, server-calculated prices, and request idempotency. New bookings start Pending unless auto-confirm is enabled. Admins can confirm, check in/out, cancel, and delete bookings. Closed bookings cannot be reopened. The application reserves rooms; it does not collect online payments. Dashboard value charts show reservation value, not settled payments, and omit unknown historical prices rather than inventing rates.
 
 Owner notifications are sent to `ADMIN_NOTIFICATION_EMAIL` (Calm Rest's Gmail account). SMTP delivery is awaited and failures are retained in the email-job collection; use Settings > Retry email delivery after correcting credentials. Guest receipt emails accurately distinguish requests from confirmed bookings. Owner alerts remain enabled even when guest confirmation emails are disabled. Use a Gmail app password for SMTP, not the Gmail account password. Delivery to the actual inbox still depends on the provider and spam filtering.
 
-Messages retain their read status. Hotel settings persist in MongoDB and online-booking policy is enforced by the API. Room cards use responsive Cloudinary transformations, square layouts and lazy loading; routes are loaded separately. Admin image uploads use the existing Cloudinary unsigned preset: restrict that preset's allowed formats, size, folder and moderation in Cloudinary. Client upload limits are usability checks and are not a provider-side security boundary.
+Reviews sent through the website stay hidden until an administrator shows them from Reviews in the dashboard. Reviews saved before this rule remain public.
+
+Messages retain their read status. Hotel settings persist in MongoDB and online-booking policy is enforced by the API. Room photos use responsive Cloudinary transformations and lazy loading; routes are loaded separately. Admin image uploads use the existing Cloudinary unsigned preset: restrict that preset's allowed formats, size, folder and moderation in Cloudinary. Client upload limits are usability checks and are not a provider-side security boundary.
 
 ## Deployment and remaining security operations
 
@@ -54,7 +58,6 @@ Browser automation was unavailable in this session, so production HTTP checks, b
 
 ### Guest experience and inventory update — November 2026
 
-- Room gallery and cards show complete photos using square frames and contain fitting. Decorative hero images retain their own presentation.
 - Existing password accounts can connect Google after verifying the Google ID token and confirming the existing password once. Subsequent Google sign-ins preserve the same account and local password access.
 - `/api/bookings/mine` returns account-owned reservations. Earlier guest reservations are visible only after verified Google identity or an eight-digit email verification code. Codes expire after ten minutes, are single-use, and stop working after five incorrect attempts; endpoint throttling also applies.
 - Guests can save name, country, and phone in My account. Booking forms prefill signed-in details, show availability for the requested stay, and display a reference and accurate pending/confirmed success state. New accounts sign in after registration.

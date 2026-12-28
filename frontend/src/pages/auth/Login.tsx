@@ -1,10 +1,11 @@
 import {notify} from '../../lib/notify';
-import { API_BASE_URL, apiFetch } from "../../lib/api";
-import React, { useState } from "react";
+import { API_BASE_URL, ApiError, apiFetch } from "../../lib/api";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Loader2, CheckCircle } from "lucide-react";
 import { signInWithGoogle } from "../../firebase"; // ✅ import Firebase helper
 import { trackEvent } from "../../utils/analytics";
+import AuthShell from "../../components/AuthShell";
 
 
 const Login = () => {
@@ -17,6 +18,13 @@ const Login = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [linkToken,setLinkToken]=useState('');
   const [linkPassword,setLinkPassword]=useState('');
+
+  useEffect(() => {
+    if (!success) return;
+    const timer = window.setTimeout(() => navigate("/profile", { replace: true }), 1200);
+    return () => window.clearTimeout(timer);
+  }, [success, navigate]);
+
 
   // 🔐 Normal Login (existing)
   const handleSubmit = async (e: React.FormEvent) => {
@@ -33,197 +41,88 @@ const Login = () => {
 
       const data = await res.json();
 
-      if (res.ok) {
-        trackEvent("login", { method: "email" });
-        setSuccess(true);
-
-        localStorage.setItem("user", JSON.stringify(data.user));
-        localStorage.setItem("token", data.token);
-
-        setTimeout(() => {
-          navigate("/profile");
-        }, 1200);
-      } else {
-        setSuccess(false);
-        notify(data.message || "Login failed");
-      }
+      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("token", data.token);
+      trackEvent("login", { method: "email" });
+      setSuccess(true);
     } catch (err) {
-      console.error("Login error:", err);
       setSuccess(false);
-      notify(err instanceof Error ? err.message : "Login failed. Please try again.");
+      notify(err instanceof ApiError ? err.message : "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   const handleGoogleLogin = async () => {
-  setGoogleLoading(true);
-  try {
-    const idToken = linkToken || await (await signInWithGoogle()).getIdToken();
+    setGoogleLoading(true);
+    let idToken = linkToken;
+    try {
+      if (!idToken) idToken = await (await signInWithGoogle()).getIdToken();
 
-    const res = await fetch(`${API_BASE_URL}/auth/google`, {
-      signal:AbortSignal.timeout(20000),
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        idToken, password:linkPassword || undefined,
-      }),
-    });
+      const res = await apiFetch(`${API_BASE_URL}/auth/google`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken, password: linkPassword || undefined }),
+      });
 
-    if (!res.ok) {
-      const errData = await res.json();
-      if(errData.code==='LINK_PASSWORD_REQUIRED'){setLinkToken(idToken);return;}
-      throw new Error(errData.error || 'Google login failed');
+      const data = await res.json();
+      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("token", data.token);
+      navigate("/profile", { replace: true });
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "LINK_PASSWORD_REQUIRED") {
+        setLinkToken(idToken);
+        return;
+      }
+      notify(err instanceof ApiError ? err.message : "Google sign-in failed. Please try again.");
+    } finally {
+      setGoogleLoading(false);
     }
-
-    const data = await res.json();
-    localStorage.setItem("user", JSON.stringify(data.user));
-    localStorage.setItem("token", data.token);
-    navigate("/profile");
-  } catch (err: unknown) {
-    console.error("Google login failed:", err);
-    notify("Google login failed: " + (err instanceof Error ? err.message : "Please try again"));
-  } finally {
-    setGoogleLoading(false);
-  }
-};
+  };
 
 
   return (
-    <div className="flex min-h-dvh">
-      {/* Left Side */}
-      <div className="hidden md:block md:w-1/2 relative overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"
-          alt="Login Visual"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute bottom-8 left-8 text-white max-w-sm">
-          <h2 className="text-3xl font-bold mb-2">Welcome to your coastal retreat</h2>
-          <p className="text-lg">Your next coastal escape starts here.</p>
+    <AuthShell title="Sign in" intro="See your stays and saved guest details.">
+      <button type="button" onClick={handleGoogleLogin} disabled={googleLoading || loading} className="btn-line w-full">
+        {googleLoading ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <GoogleMark />}
+        {googleLoading ? "Signing in with Google…" : linkToken ? "Connect Google and sign in" : "Continue with Google"}
+      </button>
+      {linkToken && (
+        <div className="mt-4 grid gap-3 rounded-md bg-cream p-5" role="status">
+          <p>You already have a Calm Rest account. Enter its password once to connect Google.</p>
+          <label className="label">Existing account password<input type="password" autoComplete="current-password" value={linkPassword} onChange={(e) => setLinkPassword(e.target.value)} className="field mt-1.5" /></label>
+          <button type="button" className="link justify-self-start" onClick={() => { setLinkToken(""); setLinkPassword(""); }}>Cancel</button>
         </div>
-      </div>
-
-      {/* Right Side */}
-      <div className="flex w-full md:w-1/2 justify-center items-start sm:items-center p-5 sm:p-8 py-10 bg-white">
-        <div className="w-full max-w-md">
-          <h2 className="text-2xl font-bold text-center mb-6">
-            Welcome to Calm Rest
-          </h2>
-          <p className="text-center text-gray-500 mb-6">Sign in, verify your email, and book with confidence.</p>
-
-
-          {/* Normal Login Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email */}
-            <div>
-              <label className="block text-gray-700 mb-1">Your Email</label>
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gold"
-                required
-              />
-            </div>
-
-            {/* Password */}
-            <div>
-              <label className="block text-gray-700 mb-1">Password</label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gold"
-                  required
-                />
-                <button
-                  type="button"
-                  className="absolute right-3 top-2.5 text-gray-500"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-              </div>
-            </div>
-
-            {/* Remember + Forgot */}
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-500">Secure guest sign-in</span>
-              <Link to="/forgot-password" className="text-gold hover:underline">
-                Forgot Password?
-              </Link>
-            </div>
-
-            {/* Login Button */}
-            <button
-              type="submit"
-              disabled={loading || googleLoading || success}
-              className={`w-full py-2 rounded text-white transition-all duration-300 flex items-center justify-center space-x-2 font-medium
-                ${success ? "bg-green-600" : "bg-black hover:bg-gray-800"}
-                ${loading ? "opacity-90 cursor-not-allowed" : ""}`}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="animate-spin w-5 h-5" />
-                  <span>Logging in...</span>
-                </>
-              ) : success ? (
-                <>
-                  <CheckCircle className="w-5 h-5" />
-                  <span>Login Successful!</span>
-                </>
-              ) : (
-                <span>Login</span>
-              )}
-            </button>
-            {linkToken && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3" role="status"><p className="text-sm">You already have a Calm Rest account. Confirm its password once to connect Google securely.</p><label className="block text-sm">Existing account password<input type="password" autoComplete="current-password" value={linkPassword} onChange={e=>setLinkPassword(e.target.value)} className="block w-full border rounded-lg p-3 mt-2"/></label><Link to="/forgot-password" className="text-sm underline">Forgot your password?</Link><button type="button" className="block text-sm underline" onClick={()=>{setLinkToken('');setLinkPassword('');}}>Cancel linking</button></div>}
-            {/* Google Login */}
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={googleLoading || loading}
-            className="w-full border flex items-center justify-center gap-3 py-3 min-h-12 rounded-lg mb-5 hover:bg-gray-100"
-          >
-            {googleLoading ? (
-              <>
-                <Loader2 className="animate-spin w-5 h-5" />
-                <span>Signing in with Google...</span>
-              </>
-            ) : (
-              <>
-                <img
-                  src="https://developers.google.com/identity/images/g-logo.png"
-                  alt="Google"
-                  className="w-5 h-5"
-                />
-                <span>{linkToken ? "Connect Google & sign in" : "Continue with Google"}</span>
-              </>
-            )}
-          </button>
-
-          <div className="flex items-center my-4">
-            <hr className="flex-grow border-gray-300" />
-            <span className="mx-2 text-gray-500 text-sm">or</span>
-            <hr className="flex-grow border-gray-300" />
+      )}
+      <p className="my-6 flex items-center gap-4 text-stone-650 before:h-px before:flex-1 before:bg-sand after:h-px after:flex-1 after:bg-sand">or use your email</p>
+      <form onSubmit={handleSubmit} className="grid gap-5">
+        <div><label htmlFor="email" className="label">Email</label><input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field" required /></div>
+        <div>
+          <label htmlFor="password" className="label">Password</label>
+          <div className="relative">
+            <input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="field pr-12" required />
+            <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-0 top-0 grid h-12 w-12 place-items-center text-stone-650" onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={20} /> : <Eye size={20} />}</button>
           </div>
-
-          </form>
-
-          {/* Register Link */}
-          <p className="text-center text-sm text-gray-600 mt-6">
-            Don’t have an account?{" "}
-            <Link to="/register" className="text-gold hover:underline">
-              Register
-            </Link>
-          </p>
         </div>
-      </div>
-    </div>
+        <button type="submit" disabled={loading || googleLoading || success} className="btn-dark">
+          {loading && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}{success && <CheckCircle className="h-5 w-5" aria-hidden="true" />}
+          {loading ? "Signing in…" : success ? "Signed in" : "Sign in"}
+        </button>
+      </form>
+      <p className="mt-6 flex flex-wrap justify-between gap-3"><Link to="/forgot-password" className="link">Forgot password?</Link><Link to="/register" className="link">Create an account</Link></p>
+    </AuthShell>
   );
 };
+
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
+      <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4a10.6 10.6 0 0 1-4.6 7v5.7h7.4c4.4-4 6.9-10 6.900-16.700z" />
+      <path fill="#34A853" d="M24 47c6.200 0 11.400-2.100 15.200-5.600l-7.400-5.700c-2 1.400-4.700 2.200-7.800 2.200-6 0-11-4-12.800-9.500H3.600v5.900A23 23 0 0 0 24 47z" />
+      <path fill="#FBBC05" d="M11.200 28.400a13.800 13.800 0 0 1 0-8.800v-5.900H3.600a23 23 0 0 0 0 20.600z" />
+      <path fill="#EA4335" d="M24 10.100c3.400 0 6.400 1.200 8.800 3.400l6.500-6.500A23 23 0 0 0 3.600 13.700l7.600 5.900C13 14.100 18 10.100 24 10.100z" />
+    </svg>
+  );
+}
 
 export default Login;

@@ -33,7 +33,7 @@ export default function Profile() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) {
-      navigate("/login");
+      navigate("/login", { replace: true });
       return;
     }
     const headers = { Authorization: `Bearer ${token}` };
@@ -129,22 +129,17 @@ export default function Profile() {
     }
   }
   return (
-    <main className="max-w-6xl mx-auto px-4 py-10 sm:py-16">
+    <div className="wrap py-10 sm:py-16">
       <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
         <div>
-          <p className="text-gold uppercase tracking-widest text-xs mb-2">
-            Calm Rest · Guest space
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-serif text-navy">
-            Your stays, simply organised.
-          </h1>
+          <h1 className="display">Your stays</h1>
         </div>
-        <Link className="bg-navy text-white rounded-xl px-6 py-3" to="/rooms">
+        <Link className="btn-dark" to="/rooms">
           Plan another stay
         </Link>
       </div>
       {error ? (
-        <p role="alert" className="p-6 bg-amber-50 rounded-xl">
+        <p role="alert" className="p-6 bg-amber-50 rounded-md">
           {error}{" "}
           <Link to="/login" className="underline">
             Sign in again
@@ -153,24 +148,24 @@ export default function Profile() {
       ) : !account ? (
         <div
           role="status"
-          className="animate-pulse bg-stone-100 rounded-2xl h-64 p-8"
+          className="animate-pulse bg-stone-100 rounded-md h-64 p-8"
         >
-          Preparing your guest space…
+          Loading your account…
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <aside className="bg-cream rounded-2xl p-6 h-fit">
+          <aside className="bg-cream rounded-md p-6 h-fit">
             <h2 className="text-xl font-semibold flex gap-2 mb-2">
               <User />
               Guest details
             </h2>
-            <p className="text-sm text-slate-600 mb-5">
+            <p className="text-stone-650 mb-5">
               Save once for a quicker checkout next time.
             </p>
             <form onSubmit={save} className="space-y-4">
               {(["firstName", "lastName", "country", "phone"] as const).map(
                 (key) => (
-                  <label key={key} className="block text-sm">
+                  <label key={key} className="block text-base">
                     {
                       {
                         firstName: "First name",
@@ -195,38 +190,38 @@ export default function Profile() {
                       onChange={(e) =>
                         setAccount({ ...account, [key]: e.target.value })
                       }
-                      className="block w-full rounded-lg border p-3 mt-1 bg-white"
+                      className="field mt-1.5"
                     />
                   </label>
                 ),
               )}
-              <p className="text-sm break-all">{account.email}</p>
+              <p className="text-base break-all">{account.email}</p>
               <button
                 disabled={saving}
-                className="w-full bg-navy text-white rounded-lg p-3 disabled:opacity-50"
+                className="btn-dark w-full"
               >
                 {saving ? "Saving…" : "Save guest details"}
               </button>
             </form>
-            <button onClick={logout} className="flex gap-2 mt-6 text-sm">
+            <button onClick={logout} className="flex gap-2 mt-6 text-base">
               <LogOut size={18} />
               Sign out
             </button>
           </aside>
           <section className="min-w-0 lg:col-span-2">
-            <h2 className="text-2xl font-serif mb-4">Your bookings</h2>
-            <p className="text-sm text-slate-500 mb-5">
+            <h2 className="text-2xl mb-4">Your bookings</h2>
+            <p className="text-stone-650 mb-5">
               Reservations made while signed in appear here. Verify your email
               to securely retrieve earlier guest bookings.
             </p>
             {!account.emailVerified && (
-              <div className="border border-amber-200 bg-amber-50 p-4 rounded-xl mb-5">
-                <p className="text-sm mb-3">
+              <div className="border border-amber-200 bg-amber-50 p-4 rounded-md mb-5">
+                <p className="text-base mb-3">
                   Missing an earlier booking? Verify {account.email} to see
                   guest reservations made with this address.
                 </p>
                 {codeSent && (
-                  <label className="block text-sm mb-3">
+                  <label className="block text-base mb-3">
                     Eight-digit email code
                     <input
                       inputMode="numeric"
@@ -253,7 +248,7 @@ export default function Profile() {
                   <button
                     disabled={verifying}
                     onClick={() => verify(false)}
-                    className="ml-3 underline text-sm"
+                    className="ml-3 underline text-base"
                   >
                     Resend
                   </button>
@@ -261,16 +256,16 @@ export default function Profile() {
               </div>
             )}
             {!bookings.length ? (
-              <div className="border rounded-2xl p-10 text-center bg-stone-50">
+              <div className="border rounded-md p-10 text-center bg-stone-50">
                 <Calendar className="mx-auto text-gold mb-4" size={36} />
                 <h3 className="text-xl font-semibold">
-                  Your next chapter starts here
+                  No stays here yet
                 </h3>
-                <p className="text-slate-600 my-3">
-                  Find your room and enjoy a peaceful stay in Midigama.
+                <p className="text-stone-650 my-3">
+                  Bookings made with this account will show here.
                 </p>
-                <Link to="/rooms" className="underline">
-                  Explore rooms
+                <Link to="/rooms" className="link">
+                  See the rooms
                 </Link>
               </div>
             ) : (
@@ -278,27 +273,27 @@ export default function Profile() {
                 {bookings.map((b) => (
                   <article
                     key={b._id}
-                    className="border rounded-2xl p-5 sm:p-6 bg-white shadow-sm"
+                    className="border rounded-md p-5 sm:p-6 bg-white "
                   >
                     <div className="flex flex-wrap gap-3 justify-between">
                       <h3 className="text-xl font-semibold">{b.roomType}</h3>
-                      <span className="inline-flex items-center gap-2 text-sm rounded-full px-3 py-1 bg-stone-100">
+                      <span className="inline-flex items-center gap-2 text-base rounded-full px-3 py-1 bg-stone-100">
                         <CheckCircle size={16} />
                         {b.status}
                       </span>
                     </div>
-                    <p className="my-3 text-slate-600">
-                      {b.checkIn} → {b.checkOut} · {b.guests} guest
+                    <p className="my-3 text-stone-650">
+                      {b.checkIn} to {b.checkOut}, {b.guests} guest
                       {b.guests === 1 ? "" : "s"}
                     </p>
                     <div className="flex flex-wrap justify-between gap-3">
-                      <p className="text-xs text-slate-500 break-all">
+                      <p className="text-base text-stone-650 break-all">
                         Reference: {b._id}
                       </p>
                       <strong>USD {b.totalPrice?.toFixed(2)}</strong>
                     </div>
                     <a
-                      className="inline-block underline text-sm mt-4"
+                      className="inline-block underline text-base mt-4"
                       href={`mailto:calmrestmidigama2017@gmail.com?subject=${encodeURIComponent("Booking " + b._id)}`}
                     >
                       Ask about this booking
@@ -310,6 +305,6 @@ export default function Profile() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }

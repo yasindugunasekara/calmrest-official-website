@@ -8,6 +8,6 @@ router.post('/',async(req,res)=>{
  res.status(201).json({success:true});
 });
 router.get('/',auth,admin,async(req,res)=>res.json({success:true,data:await Message.find().sort({createdAt:-1}).lean()}));
-router.patch('/:id',auth,admin,async(req,res)=>{if(typeof req.body.isRead!=='boolean') v.fail('isRead must be a boolean');const message=await Message.findByIdAndUpdate(v.id(req.params.id),{$set:{isRead:req.body.isRead}},{new:true,runValidators:true});if(!message) v.fail('Message not found',404);res.json({success:true,data:message});});
+router.patch('/:id',auth,admin,async(req,res)=>{if(typeof req.body.isRead!=='boolean') v.fail('isRead must be a boolean');const message=await Message.findByIdAndUpdate(v.id(req.params.id),{$set:{isRead:req.body.isRead}},{returnDocument:"after",runValidators:true});if(!message) v.fail('Message not found',404);res.json({success:true,data:message});});
 router.delete('/:id',auth,admin,async(req,res)=>{if(!await Message.findByIdAndDelete(v.id(req.params.id))) v.fail('Message not found',404);res.json({success:true});});
 module.exports=router;

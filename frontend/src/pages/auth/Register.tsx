@@ -1,212 +1,58 @@
-import {notify} from '../../lib/notify';
-import { API_BASE_URL, apiFetch } from "../../lib/api";
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { trackEvent } from "../../utils/analytics";
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import AuthShell from '../../components/AuthShell';
+import { countries } from '../../data/countries';
+import { API_BASE_URL, apiFetch } from '../../lib/api';
+import { notify } from '../../lib/notify';
+import { trackEvent } from '../../utils/analytics';
 
-const countries = [
-  "United States", "Canada", "United Kingdom", "Australia", "India", "Germany",
-  "France", "Japan", "China", "Brazil", "Mexico", "Italy", "South Korea",
-  "Russia", "South Africa", "Spain", "Netherlands", "Sweden", "Switzerland",
-  "New Zealand", "Norway", "Denmark", "Finland", "Ireland", "Singapore",
-  "Malaysia", "Thailand", "Indonesia", "Philippines", "Vietnam", "Argentina",
-  "Chile", "Colombia", "Peru", "Venezuela", "Saudi Arabia", "UAE", "Turkey",
-  "Egypt", "Nigeria", "Kenya", "Ethiopia", "Pakistan", "Bangladesh", "Sri Lanka", "England"
-];
+const empty = { firstName: '', lastName: '', country: '', email: '', password: '', confirmPassword: '' };
 
-const Register: React.FC = () => {
-  const navigate=useNavigate();
-  const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
-    country: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
+export default function Register() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState(empty);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const field = (name: keyof typeof empty) => ({
+    id: name, name, value: form[name], className: 'field', required: true,
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => { setError(''); setForm({ ...form, [name]: event.target.value }); },
   });
 
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    if (e.target.name === "password" || e.target.name === "confirmPassword") {
-      setError("");
-    }
-  };
-
-  const handleCountrySelect = (country: string) => {
-    setForm({ ...form, country });
-    setShowSuggestions(false);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (form.password !== form.confirmPassword) {
-      setError("Passwords do not match!");
-      return;
-    }
-
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (form.password !== form.confirmPassword) { setError('The two passwords do not match.'); return; }
+    setLoading(true);
+    setError('');
+    const { firstName, lastName, country, email, password } = form;
+    const post = (path: string, body: object) => apiFetch(`${API_BASE_URL}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     try {
-      setLoading(true);
-      setError("");
-
-      const res = await apiFetch(`${API_BASE_URL}/users`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firstName: form.firstName,
-          lastName: form.lastName,
-          country: form.country,
-          email: form.email,
-          password: form.password,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        trackEvent("sign_up", { method: "email" });
-        notify("Registration Successful!");
-        const login=await apiFetch(`${API_BASE_URL}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.email,password:form.password})});
-        const session=await login.json();localStorage.setItem('token',session.token);localStorage.setItem('user',JSON.stringify(session.user));navigate('/profile');
-
-        setForm({
-          firstName: "",
-          lastName: "",
-          country: "",
-          email: "",
-          password: "",
-          confirmPassword: "",
-        });
-      } else {
-        setError(data.error || "Something went wrong");
-      }
-    } catch (err) {
-      console.error("Error:", err);
-      setError(err instanceof Error ? err.message : "Server error. Please try again later.");
+      await post('/users', { firstName, lastName, country, email, password });
+      trackEvent('sign_up', { method: 'email' });
+      const session = await (await post('/auth/login', { email, password })).json();
+      localStorage.setItem('token', session.token);
+      localStorage.setItem('user', JSON.stringify(session.user));
+      notify('Your account is ready.', 'success');
+      navigate('/profile');
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'Your account was not created. Please try again.');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
-    <div className="flex min-h-dvh items-start sm:items-center justify-center bg-gray-100 px-4 py-8">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-6 md:p-8">
-        <h2 className="text-2xl font-bold text-center text-black mb-6">
-          Create Your Account
-        </h2>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* First & Last Name */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input
-              type="text"
-              name="firstName"
-              value={form.firstName}
-              onChange={handleChange}
-              placeholder="First Name"
-              className="border p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-gold"
-              required
-            />
-            <input
-              type="text"
-              name="lastName"
-              value={form.lastName}
-              onChange={handleChange}
-              placeholder="Last Name"
-              className="border p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-gold"
-              required
-            />
-          </div>
-
-          {/* Country */}
-          <div className="relative">
-            <input
-              type="text"
-              name="country"
-              value={form.country}
-              onChange={handleChange}
-              onFocus={() => setShowSuggestions(true)}
-              placeholder="Country"
-              className="border p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-gold"
-              required
-            />
-            {showSuggestions && form.country && (
-              <div className="absolute top-full left-0 w-full bg-white border rounded shadow-lg max-h-40 overflow-y-auto z-10">
-                {countries
-                  .filter((c) =>
-                    c.toLowerCase().includes(form.country.toLowerCase())
-                  )
-                  .slice(0, 5)
-                  .map((c, idx) => (
-                    <div
-                      key={idx}
-                      onClick={() => handleCountrySelect(c)}
-                      className="p-2 hover:bg-gold hover:text-white cursor-pointer"
-                    >
-                      {c}
-                    </div>
-                  ))}
-              </div>
-            )}
-          </div>
-
-          {/* Email */}
-          <input
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            placeholder="Email"
-            className="border p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-gold"
-            required
-          />
-
-          {/* Password */}
-          <input
-            type="password" minLength={12} maxLength={72}
-            name="password"
-            value={form.password}
-            onChange={handleChange}
-            placeholder="Password"
-            className="border p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-gold"
-            required
-          />
-
-          {/* Confirm Password */}
-          <input
-            type="password" minLength={12} maxLength={72}
-            name="confirmPassword"
-            value={form.confirmPassword}
-            onChange={handleChange}
-            placeholder="Confirm Password"
-            className="border p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-gold"
-            required
-          />
-
-          {error && <p className="text-red-500 text-sm">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-black text-white py-2 px-4 rounded-lg hover:bg-gold hover:text-black transition-all"
-          >
-            {loading ? "Registering..." : "Register"}
-          </button>
-        </form>
-
-        <p className="text-sm text-gray-600 text-center mt-4">
-          Already have an account?{" "}
-          <Link to="/login" className="text-gold font-semibold">
-            Login
-          </Link>
-        </p>
-      </div>
-    </div>
+    <AuthShell title="Create your account" intro="Keep your guest details and past stays in one place.">
+      <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
+        <div><label htmlFor="firstName" className="label">First name</label><input {...field('firstName')} type="text" autoComplete="given-name" maxLength={80} /></div>
+        <div><label htmlFor="lastName" className="label">Last name</label><input {...field('lastName')} type="text" autoComplete="family-name" maxLength={80} /></div>
+        <div className="sm:col-span-2"><label htmlFor="country" className="label">Country</label><input {...field('country')} type="text" list="countries" autoComplete="country-name" maxLength={80} /><datalist id="countries">{countries.map((country) => <option key={country} value={country} />)}</datalist></div>
+        <div className="sm:col-span-2"><label htmlFor="email" className="label">Email</label><input {...field('email')} type="email" autoComplete="email" maxLength={254} /></div>
+        <div className="sm:col-span-2"><label htmlFor="password" className="label">Password (at least 12 characters)</label><input {...field('password')} type="password" autoComplete="new-password" minLength={12} maxLength={72} /></div>
+        <div className="sm:col-span-2"><label htmlFor="confirmPassword" className="label">Repeat the password</label><input {...field('confirmPassword')} type="password" autoComplete="new-password" minLength={12} maxLength={72} /></div>
+        {error && <p role="alert" className="text-red-700 sm:col-span-2">{error}</p>}
+        <button disabled={loading} className="btn-dark sm:col-span-2">{loading ? 'Creating account…' : 'Create account'}</button>
+      </form>
+      <p className="mt-6 text-stone-650">Already have an account? <Link to="/login" className="link">Sign in</Link></p>
+    </AuthShell>
   );
-};
-
-export default Register;
+}
