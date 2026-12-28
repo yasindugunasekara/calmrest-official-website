@@ -48,7 +48,7 @@ export default async function handler(req, res) {
   }
   function send(status, head, body) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', status === 200 ? 'public, max-age=0, s-maxage=60' : 'no-store');
+    res.setHeader('Cache-Control', status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400' : 'no-store');
     const html = shell.replace('<!--seo-->', () => head)
       .replace('<div id="root"></div>', () => `<div id="root"><main id="content" class="wrap grid gap-6 py-28">${body}</main></div>`);
     return res.status(status).send(req.method === 'HEAD' ? '' : html);
@@ -57,7 +57,8 @@ export default async function handler(req, res) {
   if (!roomList && !isRoomId(id)) return missing();
   const base = (process.env.VITE_API_BASE_URL || 'https://hotel-managment-system-six.vercel.app/api').replace(/\/$/, '');
   try {
-    const response = await fetch(base + path, { signal: AbortSignal.timeout(8000) });
+    // The first request after a quiet period can take several seconds while the API and database start.
+    const response = await fetch(base + path, { signal: AbortSignal.timeout(25000) });
     if (!roomList && response.status === 404) return missing();
     if (!response.ok) throw new Error('Room catalogue unavailable');
     const data = await response.json();

@@ -61,7 +61,7 @@ export default function Home() {
       <section ref={locationRef} className="section bg-cream">
         <div className="wrap">
           <h2 className="title mb-10">Near the house</h2>
-          <NearbyPlaces names={['Midigama Beach', 'Lazy Left surf break', 'Weligama Beach', 'Ahangama', 'Mirissa Beach', 'Galle Fort']} />
+          <NearbyPlaces names={['Midigama Beach', 'Ram’s surf point', 'Weligama Beach', 'Ahangama', 'Mirissa Beach', 'Galle Fort']} />
           <Link to="/location" className="btn-line mt-8">See the map and more places</Link>
         </div>
       </section>

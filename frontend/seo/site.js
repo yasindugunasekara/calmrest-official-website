@@ -7,7 +7,7 @@ export const email = 'calmrestmidigama2017@gmail.com';
 export const pages = new Map([
   ['/', ['Calm Rest Hotel, Midigama | Guesthouse near the Beach, Sri Lanka', 'Calm Rest is a quiet guesthouse in Midigama, Ahangama, a 6-minute walk from Midigama Beach, with free unlimited fast Wi-Fi. Book on Booking.com.']],
   ['/rooms', ['Rooms at Calm Rest Midigama | Photos and Amenities', 'Compare the rooms at Calm Rest in Midigama: photos, beds, size, air conditioning and Wi-Fi. Then book your stay on Booking.com.']],
-  ['/location', ['Calm Rest Location | Midigama Beach, Weligama, Mirissa', 'Calm Rest is in Midigama, Ahangama, a 6-minute walk from Midigama Beach. See the map and places nearby: Weligama, Mirissa, Galle Fort.']],
+  ['/location', ['Calm Rest Location | Midigama Beach, Weligama, Mirissa', 'Calm Rest is in Midigama, Ahangama, a 6-minute walk from Midigama Beach. See Ram’s surf point, Weligama, Mirissa and Galle Fort on the map.']],
   ['/about', ['About Calm Rest | A Guesthouse in Midigama, Sri Lanka', 'See photos of the house, balconies and garden at Calm Rest, what is included in your stay, check-in times and house rules.']],
   ['/contact', ['Contact Calm Rest Hotel | WhatsApp, Phone and Email', 'Ask Calm Rest in Midigama about rooms, arrival times or airport transfers. Message us on WhatsApp, call, or send an email.']],
   ['/testimonials', ['Guest Reviews of Calm Rest Hotel | Midigama', 'See how guests score Calm Rest in Midigama for staff, location, cleanliness and comfort, and share feedback from your stay.']],

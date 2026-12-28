@@ -29,7 +29,7 @@ export const amenities = ['Free unlimited fast Wi-Fi', 'Free on-site parking', '
 /** @type {[name: string, distance: string, reason: string, search: string][]} */
 export const nearby = [
   ['Midigama Beach', '6-minute walk', 'The nearest beach, known for surfing', 'Midigama Beach'],
-  ['Lazy Left surf break', '800 m', 'A well-known long left-hand wave', 'Lazy Left Midigama'],
+  ['Ram’s surf point', '500 m', 'A fast reef wave for experienced surfers', 'Ram\'s Surfing Beach, Midigama'],
   ['Midigama railway station', '1 km', 'Coastal line trains towards Galle and Matara', 'Midigama Railway Station'],
   ['Kushtarajagala', '3 km', 'An old statue carved into a rock', 'Kushtarajagala Weligama'],
   ['Weligama Beach', '4 km', 'A wide sandy bay, popular for first surf lessons', 'Weligama Beach'],

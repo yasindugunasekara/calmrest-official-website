@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   }
   try {
     const apiBase = (process.env.VITE_API_BASE_URL || 'https://hotel-managment-system-six.vercel.app/api').replace(/\/$/, '');
-    const response = await fetch(`${apiBase}/rooms`, { signal: AbortSignal.timeout(8000) });
+    const response = await fetch(`${apiBase}/rooms`, { signal: AbortSignal.timeout(25000) });
     if (!response.ok) throw new Error('Room catalogue unavailable');
     const xml = buildSitemap(await response.json());
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');

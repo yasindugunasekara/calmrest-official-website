@@ -1,7 +1,11 @@
 {
   "functions": {
     "api/room-page.js": {
-      "includeFiles": "dist-ssr/shell.html"
+      "includeFiles": "dist-ssr/shell.html",
+      "maxDuration": 30
+    },
+    "api/sitemap.js": {
+      "maxDuration": 30
     }
   },
   "redirects": [
