@@ -40,7 +40,7 @@ export default function WriteReview() {
 
   return (
     <div className="wrap max-w-[52rem] py-8 sm:py-12">
-      <Link to="/testimonials" className="inline-flex min-h-11 items-center gap-2 text-stone-650 hover:text-navy"><ArrowLeft size={18} aria-hidden="true" />All reviews</Link>
+      <Link to="/#reviews" className="inline-flex min-h-11 items-center gap-2 text-stone-650 hover:text-navy"><ArrowLeft size={18} aria-hidden="true" />All reviews</Link>
       {status === 'sent' ? (
         <div role="status" className="page-in py-16"><h1 className="display">Thank you</h1><p className="lead mt-5">Your review will appear on the website once we have checked it.</p><Link to="/" className="btn-dark mt-8">Go to the home page</Link></div>
       ) : (

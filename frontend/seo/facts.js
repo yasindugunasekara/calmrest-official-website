@@ -1,5 +1,6 @@
 // Property facts shown to guests, search engines and AI assistants.
 // Source: the hotel's own Booking.com listing, checked on 28 December 2026.
+// Check-in times come from the owner (29 December 2026) and replace the ones on that listing.
 // Change a fact here and every page, structured data block and llms.txt follows.
 export const phone = '+94785907779';
 export const phoneLabel = '+94 78 590 7779';
@@ -14,8 +15,8 @@ export const bookingScore = {
 };
 
 export const practical = [
-  ['Check-in', '10:00 to 12:00'],
-  ['Check-out', '10:00 to 11:00'],
+  ['Check-in', '11:00 am to midnight'],
+  ['Check-out', '10:00 am to 11:00 am'],
   ['Payment', 'Cash only, at the property'],
   ['Wi-Fi', 'Unlimited and fast, free'],
   ['Parking', 'Free, on site'],
@@ -46,7 +47,7 @@ export const faqs = [
   ['How do I book a room?', 'Press “Book on Booking.com”. Choose your dates there, see the current price and reserve. Rooms are booked on Booking.com only.'],
   ['Where is Calm Rest?', 'Calm Rest is in Midigama, Ahangama, on the south coast of Sri Lanka, between Weligama and Ahangama. Midigama Beach is a 6-minute walk away.'],
   ['Is the Wi-Fi good enough to work?', 'Yes. Wi-Fi is fast, unlimited and free. Guests score it 10 out of 10 on Booking.com.'],
-  ['What time are check-in and check-out?', 'Check-in is from 10:00 to 12:00 and check-out is from 10:00 to 11:00. If you will arrive later, message us before you travel.'],
+  ['What time are check-in and check-out?', 'Check-in is from 11:00 am until midnight and check-out is from 10:00 am to 11:00 am. If you will arrive after midnight, message us before you travel.'],
   ['How do I pay?', 'Calm Rest accepts cash only. Please bring enough cash for your stay.'],
   ['Do the rooms have air conditioning?', 'One room type has air conditioning and the budget room does not. Each room page shows which one you are looking at.'],
   ['Can I stay with children?', 'Yes, children are welcome. Tell us their ages on WhatsApp before you book and we will help you choose the right room.'],

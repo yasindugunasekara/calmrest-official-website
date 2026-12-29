@@ -134,7 +134,7 @@ export default function Profile() {
         <div>
           <h1 className="display">Your stays</h1>
         </div>
-        <Link className="btn-dark" to="/rooms">
+        <Link className="btn-dark" to="/#rooms">
           Plan another stay
         </Link>
       </div>
@@ -264,7 +264,7 @@ export default function Profile() {
                 <p className="text-stone-650 my-3">
                   Bookings made with this account will show here.
                 </p>
-                <Link to="/rooms" className="link">
+                <Link to="/#rooms" className="link">
                   See the rooms
                 </Link>
               </div>

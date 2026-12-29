@@ -29,6 +29,8 @@ This document outlines the Google Analytics 4 (GA4) event tracking implementatio
     - `Featured Rooms`
     - `Services`
     - `Testimonials Teaser`
+- One page with tabs: `nav_click` records the tab, with `target_url` such as `/#rooms`.
+- `view_photos`: a room or house photo is opened full size. Parameters: `room_name` or `photo_name`.
 - **Interactions:**
     - `cta_click`: "Hero Book Now", "Hero Learn More", "About Learn More", "View All Rooms", "Home Read More Reviews".
 

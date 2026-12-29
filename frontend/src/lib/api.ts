@@ -23,12 +23,13 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit) {
   if (cacheable && cached && cached.expires > Date.now())
     return cached.response.clone();
   if (init?.method && init.method !== "GET") catalogueCache.clear();
+  const send = () => fetch(input, { ...init, signal: init?.signal || AbortSignal.timeout(20000) });
   let response: Response;
   try {
-    response = await fetch(input, {
-      ...init,
-      signal: init?.signal || AbortSignal.timeout(20000),
-    });
+    // The server can be slow to wake up, so ask for rooms twice before saying they are unavailable.
+    response = cacheable
+      ? await send().then((first) => (first.status >= 500 ? send() : first), send)
+      : await send();
   } catch (error) {
     if (init?.signal?.aborted) throw error;
     throw new ApiError("We couldn’t connect. Please try again.");

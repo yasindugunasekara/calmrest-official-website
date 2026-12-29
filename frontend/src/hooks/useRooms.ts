@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { Room } from '../types';
 import { API_BASE_URL, apiFetch } from '../lib/api';
+import { roomSnapshot } from '../lib/roomSnapshot';
 
-/** Loads the room catalogue. `rooms` is null while loading. */
+/** Shows the rooms known at build time, then the live catalogue. `rooms` is null while loading without either. */
 export function useRooms(onLoad?: (rooms: Room[]) => void) {
-  const [rooms, setRooms] = useState<Room[] | null>(null);
+  const [rooms, setRooms] = useState<Room[] | null>(roomSnapshot);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -17,7 +18,7 @@ export function useRooms(onLoad?: (rooms: Room[]) => void) {
         setRooms(data);
         onLoad?.(data);
       })
-      .catch(() => { if (current) { setRooms([]); setFailed(true); } });
+      .catch(() => { if (current && !roomSnapshot()) { setRooms([]); setFailed(true); } });
     return () => { current = false; };
     // The catalogue loads once per page; onLoad only reports analytics.
     // eslint-disable-next-line react-hooks/exhaustive-deps

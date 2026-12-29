@@ -31,7 +31,7 @@ const hotel = {
   image: ['aerial-1280.webp', 'house-1100.webp', 'balcony-1200.webp', 'bed-morning-1200.webp', 'house-night-1200.webp'].map(photo),
   address: { '@type': 'PostalAddress', streetAddress: address.street, addressLocality: address.town, postalCode: address.postcode, addressCountry: 'LK' },
   geo: { '@type': 'GeoCoordinates', ...geo },
-  checkinTime: '10:00', checkoutTime: '11:00', paymentAccepted: 'Cash',
+  checkinTime: '11:00', checkoutTime: '11:00', paymentAccepted: 'Cash',
   amenityFeature: amenities.map(name => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
 };
 

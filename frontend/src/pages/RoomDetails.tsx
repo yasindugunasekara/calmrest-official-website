@@ -11,11 +11,12 @@ import RoomCard from '../components/RoomCard';
 import RoomGallery from '../components/RoomGallery';
 import { useRooms } from '../hooks/useRooms';
 import { API_BASE_URL, ApiError, apiFetch } from '../lib/api';
+import { roomSnapshot } from '../lib/roomSnapshot';
 import { trackEcommerceEvent, trackEvent } from '../utils/analytics';
 import type { Room } from '../types';
 
 function RoomContent({ id }: { id: string }) {
-  const [room, setRoom] = useState<Room | null>(null);
+  const [room, setRoom] = useState<Room | null>(() => roomSnapshot()?.find((known) => known._id === id) ?? null);
   const [problem, setProblem] = useState<'missing' | 'offline' | null>(null);
   const { rooms } = useRooms();
 
@@ -33,17 +34,17 @@ function RoomContent({ id }: { id: string }) {
     return () => { current = false; };
   }, [id]);
 
-  if (problem) {
+  if (problem === 'missing' || (problem && !room)) {
     return (
       <div className="wrap max-w-[44rem] py-24" role="status">
         <h1 className="title">{problem === 'missing' ? 'We can’t find that room' : 'This room can’t load right now'}</h1>
         <p className="lead mt-4">{problem === 'missing' ? 'It may have been renamed or removed.' : 'Check your connection and try again, or see the room on Booking.com.'}</p>
-        <div className="mt-8 flex flex-wrap gap-3"><Link to="/rooms" className="btn-dark">See all rooms</Link><a href={bookingUrl} referrerPolicy="no-referrer" className="btn-line">Open Booking.com</a></div>
+        <div className="mt-8 flex flex-wrap gap-3"><Link to="/#rooms" className="btn-dark">See all rooms</Link><a href={bookingUrl} referrerPolicy="no-referrer" className="btn-line">Open Booking.com</a></div>
       </div>
     );
   }
   if (!room) {
-    return <div role="status" className="wrap grid gap-10 py-12 lg:grid-cols-2"><span className="sr-only">Loading room</span><div className="aspect-[4/5] animate-pulse rounded-md bg-sand/60" /><div className="h-64 animate-pulse rounded-md bg-sand/40" /></div>;
+    return <div role="status" className="wrap grid gap-10 py-12 lg:grid-cols-2"><span className="sr-only">Loading room</span><div className="tall animate-pulse rounded-md bg-sand/60" /><div className="h-64 animate-pulse rounded-md bg-sand/40" /></div>;
   }
 
   const images = [...new Set([...(room.images ?? []), room.image])].filter((image) => image && !/placehold/i.test(image));
@@ -53,7 +54,7 @@ function RoomContent({ id }: { id: string }) {
 
   return (
     <div className="pb-20 lg:pb-0">
-      <div className="wrap pt-6"><Link to="/rooms" className="inline-flex min-h-11 items-center gap-2 text-stone-650 hover:text-navy"><ArrowLeft size={18} aria-hidden="true" />All rooms</Link></div>
+      <div className="wrap pt-6"><Link to="/#rooms" className="inline-flex min-h-11 items-center gap-2 text-stone-650 hover:text-navy"><ArrowLeft size={18} aria-hidden="true" />All rooms</Link></div>
       <div className="wrap grid gap-10 pb-20 pt-3 lg:grid-cols-12 lg:gap-10">
         <div className="min-w-0 lg:col-span-6"><RoomGallery name={room.name} images={images} /></div>
         <div className="lg:col-span-5 lg:col-start-8">

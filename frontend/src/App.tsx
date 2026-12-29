@@ -11,33 +11,52 @@ ReactGA.initialize("G-W6VFYS47F8", { gtagOptions: { send_page_view: false } });
 
 const bare = ["/login", "/register", "/forgot-password", "/reset-password", "/book"];
 
-/** New pages open at the top; Back and Forward return to where the guest was. */
+/** New pages open at the top, tabs scroll to their section, and Back and Forward return to where the guest was. */
 function useScrollPosition() {
   const location = useLocation();
   const type = useNavigationType();
   const positions = useRef(new Map<string, number>());
+  const previous = useRef(location);
 
   useEffect(() => {
     window.history.scrollRestoration = "manual";
-    const save = () => positions.current.set(location.key, window.scrollY);
+    // A new entry can start scrolling before this listener is replaced, so check whose scroll it is.
+    const save = () => {
+      if ((window.history.state?.key ?? "default") === location.key) positions.current.set(location.key, window.scrollY);
+    };
     window.addEventListener("scroll", save, { passive: true });
     return () => window.removeEventListener("scroll", save);
   }, [location.key]);
 
   useLayoutEffect(() => {
-    const target = type === "POP" ? positions.current.get(location.key) ?? 0 : 0;
-    window.scrollTo({ top: target, behavior: "instant" });
-    if (!target) return;
-    // Rooms and photos may still be loading, so keep trying until the page is tall enough.
-    let tries = 0;
-    const timer = window.setInterval(() => {
-      window.scrollTo({ top: target, behavior: "instant" });
-      if (Math.abs(window.scrollY - target) < 2 || ++tries > 20) window.clearInterval(timer);
-    }, 50);
-    return () => window.clearInterval(timer);
-    // Only a new page should move the scroll, not a change to its query string.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname]);
+    const from = previous.current;
+    previous.current = location;
+    const samePage = from !== location && from.pathname === location.pathname;
+    // A change to the query string alone should not move the page.
+    if (samePage && from.search !== location.search) return;
+
+    const saved = type === "POP" ? positions.current.get(location.key) : undefined;
+    const id = saved === undefined ? decodeURIComponent(location.hash.slice(1)) : "";
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior = samePage && type !== "POP" && !calm ? "smooth" : "instant";
+    const move = () => {
+      if (id) document.getElementById(id)?.scrollIntoView({ behavior });
+      else window.scrollTo({ top: saved ?? 0, behavior });
+    };
+    move();
+    if (!id && !saved) return;
+    // Rooms load after the page and change its height, so hold the place until the guest scrolls or presses something.
+    const observer = new ResizeObserver(move);
+    const page = document.getElementById("content");
+    if (page) observer.observe(page);
+    const release = () => observer.disconnect();
+    const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+    inputs.forEach((name) => window.addEventListener(name, release, { passive: true }));
+    return () => {
+      release();
+      inputs.forEach((name) => window.removeEventListener(name, release));
+    };
+  }, [location, type]);
 }
 
 function Layout({ children }: { children: React.ReactNode }) {
@@ -45,6 +64,9 @@ function Layout({ children }: { children: React.ReactNode }) {
   const path = pathname.toLowerCase().replace(/\/+$/, "") || "/";
   const [firstPath] = useState(pathname);
   useScrollPosition();
+
+  // The first page has taken over from the HTML sent by the server.
+  useEffect(() => document.documentElement.classList.remove("prerendered"), []);
 
   useEffect(() => {
     const loadedRoom = /^\/rooms\/[a-f0-9]{24}$/.test(path) &&

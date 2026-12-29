@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { address, mapsUrl, phone, phoneLabel, whatsappUrl } from '../../seo/facts.js';
 import { email } from '../../seo/site.js';
+import { sections } from '../lib/sections';
 import { trackEvent } from '../utils/analytics';
 
 const link = 'inline-block py-1 text-white/90 underline-offset-4 transition-colors hover:text-gold hover:underline';
@@ -25,7 +26,7 @@ export default function Footer() {
         <nav aria-label="Footer" className="lg:col-span-3">
           <h2 className="mb-3 font-sans text-lg font-semibold">Explore</h2>
           <ul className="grid grid-cols-2 gap-x-6">
-            {[['Rooms', '/rooms'], ['The house', '/about'], ['Location', '/location'], ['Reviews', '/testimonials'], ['Contact', '/contact'], ['My account', '/profile']].map(([name, href]) => (
+            {[...sections.map(({ id, name }) => [name, '/#' + id]), ['Write a review', '/write-review'], ['My account', '/profile']].map(([name, href]) => (
               <li key={href}><Link to={href} className={link}>{name}</Link></li>
             ))}
           </ul>

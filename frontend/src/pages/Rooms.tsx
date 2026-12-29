@@ -39,9 +39,9 @@ function RoomRow({ room, first }: { room: Room; first: boolean }) {
   const facts = [room.bed, `Up to ${room.guests} guests`, roomSize(room.size), ...roomAmenities(room)].filter(Boolean);
   const track = () => trackEvent('cta_click', { button_name: 'Room Card Details', room_name: room.name });
   return (
-    <article className="grid gap-8 border-t border-sand py-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16">
-      <Link to={href} onClick={track} aria-label={'Photos and details of ' + room.name} className="photo group block aspect-[4/3]">
-        <div className="h-full transition-transform duration-700 ease-calm group-hover:scale-[1.03]"><RoomCardImage room={room} eager={first} sizes="(min-width: 1024px) 560px, 100vw" /></div>
+    <article className="grid gap-8 border-t border-sand py-12 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center lg:gap-16 lg:py-16">
+      <Link to={href} onClick={track} aria-label={'Photos and details of ' + room.name} className="photo tall group block">
+        <div className="h-full transition-transform duration-700 ease-calm group-hover:scale-[1.03]"><RoomCardImage room={room} eager={first} sizes="(min-width: 768px) 430px, 100vw" /></div>
       </Link>
       <div>
         <h2 className="title">{room.name}</h2>

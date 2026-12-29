@@ -9,6 +9,8 @@ import Contact from '../src/pages/Contact';
 import Testimonials from '../src/pages/Testimonials';
 import NotFound from '../src/pages/NotFound';
 
+export { setRoomSnapshot } from '../src/lib/roomSnapshot';
+
 const routes = { '/': Home, '/about': About, '/location': Location, '/contact': Contact, '/testimonials': Testimonials, '/404': NotFound };
 
 export function render(path: keyof typeof routes) {
