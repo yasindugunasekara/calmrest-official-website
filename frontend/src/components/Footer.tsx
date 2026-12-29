@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { address, mapsUrl, phone, phoneLabel, whatsappUrl } from '../../seo/facts.js';
-import { email } from '../../seo/site.js';
+import { address, mapsUrl, phone, phoneLabel, whatsappLabel, whatsappUrl } from '../../seo/facts.js';
+import { email, mailUrl } from '../../seo/site.js';
 import { sections } from '../lib/sections';
 import { trackEvent } from '../utils/analytics';
 
@@ -16,9 +16,9 @@ export default function Footer() {
         </div>
         <address className="not-italic lg:col-span-4">
           <h2 className="mb-3 font-sans text-lg font-semibold">Contact</h2>
-          <a href={whatsappUrl} className={link} onClick={() => trackEvent('whatsapp_click', { placement: 'footer' })}>WhatsApp {phoneLabel}</a><br />
-          <a href={'tel:' + phone} className={link}>Call {phoneLabel}</a><br />
-          <a href={'mailto:' + email} className={`${link} break-all`}>{email}</a><br />
+          <a href={whatsappUrl} className={link} onClick={() => trackEvent('whatsapp_click', { placement: 'footer' })}>WhatsApp {whatsappLabel}</a><br />
+          <a href={'tel:' + phone} className={link}>Mobile {phoneLabel}</a><br />
+          <a href={mailUrl} className={`${link} break-all`}>{email}</a><br />
           <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={link} onClick={() => trackEvent('view_map', { map_service: 'google_maps' })}>
             {address.street}, {address.town} {address.postcode}, {address.country}
           </a>

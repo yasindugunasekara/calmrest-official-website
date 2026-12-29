@@ -1,11 +1,13 @@
 import { bookingUrl } from './booking.js';
-import { address, amenities, faqs, geo, mapsUrl, nearby, phone, phoneLabel, practical } from './facts.js';
+import { address, amenities, faqs, geo, mapsUrl, nearby, phone, phoneLabel, practical, whatsappLabel } from './facts.js';
 import { roomAmenities, roomSummary } from './rooms.js';
 
 export const origin = 'https://www.calmrestmidigama.com';
 export const email = 'calmrestmidigama2017@gmail.com';
+/** Opens a new message in the guest's own email app, already addressed to the house. */
+export const mailUrl = `mailto:${email}?subject=${encodeURIComponent('Question about Calm Rest')}`;
 export const pages = new Map([
-  ['/', ['Calm Rest Hotel, Midigama | Guesthouse near the Beach, Sri Lanka', 'Calm Rest is a quiet guesthouse in Midigama, Ahangama, a 6-minute walk from Midigama Beach, with free unlimited fast Wi-Fi. Book on Booking.com.']],
+  ['/', ['Calm Rest Hotel, Midigama | Guesthouse near the Beach, Sri Lanka', 'Calm Rest is a quiet guesthouse in Midigama, Ahangama, a 6-minute walk from Midigama Beach, with free unlimited fast Wi-Fi for remote work. Book on Booking.com.']],
   ['/rooms', ['Rooms at Calm Rest Midigama | Photos and Amenities', 'Compare the rooms at Calm Rest in Midigama: photos, beds, size, air conditioning and Wi-Fi. Then book your stay on Booking.com.']],
   ['/location', ['Calm Rest Location | Midigama Beach, Weligama, Mirissa', 'Calm Rest is in Midigama, Ahangama, a 6-minute walk from Midigama Beach. See Ram’s surf point, Weligama, Mirissa and Galle Fort on the map.']],
   ['/about', ['About Calm Rest | A Guesthouse in Midigama, Sri Lanka', 'See photos of the house, balconies and garden at Calm Rest, what is included in your stay, check-in times and house rules.']],
@@ -97,7 +99,8 @@ export function llmsText() {
 - Type: Guesthouse
 - Address: ${address.street}, ${address.town} ${address.postcode}, ${address.country}
 - Coordinates: ${geo.latitude}, ${geo.longitude}
-- Phone and WhatsApp: ${phoneLabel}
+- WhatsApp: ${whatsappLabel}
+- Mobile (calls): ${phoneLabel}
 - Email: ${email}
 - Reservations: ${bookingUrl}
 

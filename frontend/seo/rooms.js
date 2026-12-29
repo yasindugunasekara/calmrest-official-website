@@ -5,7 +5,7 @@ const labels = {
 
 /** Turns stored amenity keys such as "hotWater" into words a guest can read. */
 export function amenityLabel(value) {
-  if (/wi-?\s?fi/i.test(value)) return 'Unlimited fast Wi-Fi';
+  if (/wi-?\s?fi/i.test(value)) return 'Unlimited fast Wi-Fi, good for remote work';
   const key = String(value).toLowerCase().replace(/[^a-z0-9]/g, '');
   if (labels[key]) return labels[key];
   const words = String(value).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase();

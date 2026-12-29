@@ -1,6 +1,5 @@
 import { phone, phoneLabel, whatsappUrl } from '../../seo/facts.js';
-import { email } from '../../seo/site.js';
-import ContactForm from '../components/ContactForm';
+import ContactDetails from '../components/ContactDetails';
 import PageIntro from '../components/PageIntro';
 import { trackEvent } from '../utils/analytics';
 
@@ -17,11 +16,9 @@ export default function Contact() {
       <section className="section bg-cream">
         <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
-            <h2 className="title">Send a message</h2>
-            <p className="lead mt-5">We reply by email. You can also write to us directly.</p>
-            <a href={'mailto:' + email} className="link mt-3 inline-block [overflow-wrap:anywhere]">{email}</a>
+            <h2 className="title">Contact details</h2>
           </div>
-          <div className="lg:col-span-7 lg:col-start-6"><ContactForm /></div>
+          <div className="lg:col-span-7 lg:col-start-6"><ContactDetails placement="contact_details" /></div>
         </div>
       </section>
     </>

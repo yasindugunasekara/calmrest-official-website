@@ -2,8 +2,10 @@
 // Source: the hotel's own Booking.com listing, checked on 28 December 2026.
 // Check-in times come from the owner (29 December 2026) and replace the ones on that listing.
 // Change a fact here and every page, structured data block and llms.txt follows.
-export const phone = '+94785907779';
-export const phoneLabel = '+94 78 590 7779';
+// Calls go to the mobile number and messages go to the WhatsApp number.
+export const phone = '+94710363045';
+export const phoneLabel = '+94 71 036 3045';
+export const whatsappLabel = '+94 78 590 7779';
 export const whatsappUrl = 'https://wa.me/94785907779';
 export const mapsUrl = 'https://www.google.com/maps/place/Calm+Rest/@5.9624924,80.3948997,17z/data=!4m9!3m8!1s0x3ae114e826db1595:0x7689ea709c4b1cf2!5m2!4m1!1i2!8m2!3d5.9624924!4d80.3974746!16s%2Fg%2F11cn2zv5kz';
 export const geo = { latitude: 5.9624924, longitude: 80.3974746 };
@@ -18,7 +20,7 @@ export const practical = [
   ['Check-in', '11:00 am to midnight'],
   ['Check-out', '10:00 am to 11:00 am'],
   ['Payment', 'Cash only, at the property'],
-  ['Wi-Fi', 'Unlimited and fast, free'],
+  ['Wi-Fi', 'Free, fast and unlimited. Good for remote work'],
   ['Parking', 'Free, on site'],
   ['Children', 'Welcome'],
   ['Airport shuttle', 'Available for a fee'],
@@ -46,7 +48,7 @@ export const directionsUrl = search => 'https://www.google.com/maps/dir/?' + new
 export const faqs = [
   ['How do I book a room?', 'Press “Book on Booking.com”. Choose your dates there, see the current price and reserve. Rooms are booked on Booking.com only.'],
   ['Where is Calm Rest?', 'Calm Rest is in Midigama, Ahangama, on the south coast of Sri Lanka, between Weligama and Ahangama. Midigama Beach is a 6-minute walk away.'],
-  ['Is the Wi-Fi good enough to work?', 'Yes. Wi-Fi is fast, unlimited and free. Guests score it 10 out of 10 on Booking.com.'],
+  ['Is Calm Rest good for remote work?', 'Yes. The house is quiet, and the Wi-Fi is fast, unlimited and free. Guests score it 10 out of 10 on Booking.com. You can also sit in the garden or on the covered terrace.'],
   ['What time are check-in and check-out?', 'Check-in is from 11:00 am until midnight and check-out is from 10:00 am to 11:00 am. If you will arrive after midnight, message us before you travel.'],
   ['How do I pay?', 'Calm Rest accepts cash only. Please bring enough cash for your stay.'],
   ['Do the rooms have air conditioning?', 'One room type has air conditioning and the budget room does not. Each room page shows which one you are looking at.'],

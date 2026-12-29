@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
 import { CarFront, Footprints, Snowflake, Wifi } from 'lucide-react';
 import { bookingUrl } from '../../seo/booking.js';
-import { address, bookingScore, mapsUrl, phone, phoneLabel, whatsappUrl } from '../../seo/facts.js';
-import { email } from '../../seo/site.js';
+import { address, bookingScore, mapsUrl, whatsappUrl } from '../../seo/facts.js';
 import BookButton from '../components/BookButton';
-import ContactForm from '../components/ContactForm';
+import ContactDetails from '../components/ContactDetails';
 import Faq from '../components/Faq';
 import GuestScores from '../components/GuestScores';
 import HousePhotos from '../components/HousePhotos';
@@ -20,7 +19,7 @@ import { useSectionTracking } from '../hooks/useSectionTracking';
 import { trackEvent } from '../utils/analytics';
 
 const highlights = [
-  { Icon: Wifi, text: 'Free, unlimited fast Wi-Fi' },
+  { Icon: Wifi, text: 'Free, unlimited fast Wi-Fi for remote work' },
   { Icon: Footprints, text: '6-minute walk to the beach' },
   { Icon: Snowflake, text: 'Air-conditioned room' },
   { Icon: CarFront, text: 'Free parking at the house' },
@@ -126,13 +125,9 @@ export default function Home() {
           <Reveal className="lg:col-span-5">
             <h2 className="title">Contact us</h2>
             <p className="lead mt-5 max-w-[28rem]">WhatsApp is the quickest way to reach us. Ask about rooms, arrival times or transport.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href={whatsappUrl} className="btn-gold" onClick={whatsapp('home_contact')}>Message us on WhatsApp</a>
-              <a href={'tel:' + phone} className="btn-line">Call {phoneLabel}</a>
-            </div>
-            <a href={'mailto:' + email} className="link mt-6 inline-block [overflow-wrap:anywhere] max-[359px]:text-base">{email}</a>
+            <a href={whatsappUrl} className="btn-gold mt-7" onClick={whatsapp('home_contact')}>Message us on WhatsApp</a>
           </Reveal>
-          <Reveal className="lg:col-span-6 lg:col-start-7"><ContactForm /></Reveal>
+          <Reveal className="lg:col-span-6 lg:col-start-7"><ContactDetails placement="home_contact_details" /></Reveal>
         </div>
       </section>
     </>

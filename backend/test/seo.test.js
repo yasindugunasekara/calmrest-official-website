@@ -92,7 +92,7 @@ test('structured data is valid JSON and llms.txt carries the main hotel facts', 
     assert.ok(blocks.length, path);
     for (const [, json] of blocks) assert.doesNotThrow(() => JSON.parse(json), path);
   }
-  for (const fact of ['Midigama', '+94 78 590 7779', 'booking.com', 'Cash only']) assert.ok(llmsText().includes(fact), fact);
+  for (const fact of ['Midigama', '+94 78 590 7779', '+94 71 036 3045', 'booking.com', 'Cash only']) assert.ok(llmsText().includes(fact), fact);
 });
 
 test('both websites send strict browser security headers', () => {

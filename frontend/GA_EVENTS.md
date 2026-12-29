@@ -63,9 +63,7 @@ This document outlines the Google Analytics 4 (GA4) event tracking implementatio
 - **`sign_up`**: Successful account registration.
     - Parameters: `method` ("email")
 
-### 6. Contact & Reviews (`Contact.tsx`, `WriteReview.tsx`)
-- **`generate_lead`**: Successful Contact Form submission.
-    - Parameters: `form_type: "contact"`
+### 6. Reviews (`WriteReview.tsx`)
 - **`submit_review`**: Successful Testimonial submission.
     - Parameters: `room_type`, `rating`
 
