@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CarFront, Footprints, Snowflake, Wifi } from 'lucide-react';
 import { bookingUrl } from '../../seo/booking.js';
-import { address, mapsUrl, phone, phoneLabel, whatsappUrl } from '../../seo/facts.js';
+import { address, bookingScore, mapsUrl, phone, phoneLabel, whatsappUrl } from '../../seo/facts.js';
 import { email } from '../../seo/site.js';
 import BookButton from '../components/BookButton';
 import ContactForm from '../components/ContactForm';
@@ -41,36 +41,43 @@ export default function Home() {
   // React replaces the HTML sent by the server, so carry on its opening animation instead of playing it twice.
   useBrowserLayoutEffect(() => {
     if (!document.documentElement.classList.contains('prerendered')) return;
-    const painted = performance.getEntriesByName('first-contentful-paint')[0]?.startTime;
+    const started = Number(document.documentElement.dataset.heroStart);
+    if (!started) return;
     heroRef.current?.getAnimations({ subtree: true }).forEach((animation) => {
-      if (animation.timeline !== document.timeline) return; // Follows the scroll, not the clock.
-      if (painted === undefined) animation.finish();
-      else animation.currentTime = performance.now() - painted;
+      if (animation.timeline === document.timeline) animation.startTime = started; // The others follow the scroll, not the clock.
     });
   }, [heroRef]);
 
   return (
     <>
-      <section ref={heroRef} className="relative overflow-hidden bg-navy text-white lg:flex lg:min-h-[min(50rem,calc(100svh-73px))] lg:items-end">
-        <picture className="block h-[clamp(13rem,100svh-29.5rem,50svh)] overflow-hidden sm:h-[46svh] lg:absolute lg:inset-0 lg:h-full">
-          <source media="(max-width: 639px)" type="image/webp" srcSet="/photos/house-480.webp 480w, /photos/house-800.webp 800w, /photos/house-1100.webp 1100w" sizes="100vw" />
+      {/* Phones and tablets: a light panel over the photo, which fills whatever height is left. Desktops: words on the photo. */}
+      <section ref={heroRef} className="hero relative flex min-h-[calc(100svh-73px)] flex-col overflow-hidden bg-cream lg:min-h-[min(50rem,calc(100svh-73px))] lg:justify-end lg:bg-navy lg:text-white">
+        <picture className="relative block min-h-[min(15rem,38svh)] flex-1 basis-0 overflow-hidden lg:absolute lg:inset-0">
+          <source media="(max-width: 639px)" type="image/webp" srcSet="/photos/house-480.webp 480w, /photos/house-800.webp 800w, /photos/house-1100.webp 1100w" sizes="(orientation: portrait) 130vw, 100vw" />
           <img src="/photos/house-wide-1280.webp" srcSet="/photos/house-wide-1280.webp 1280w, /photos/house-wide-2000.webp 2000w" sizes="100vw" width={2000} height={1157}
-            alt="The Calm Rest house among coconut palms in Midigama" className="hero-photo h-full w-full object-cover" />
+            alt="The Calm Rest house among coconut palms in Midigama" className="hero-photo absolute inset-0 h-full w-full object-cover object-[50%_22%] sm:object-center" />
         </picture>
         <div aria-hidden="true" className="absolute inset-0 hidden bg-gradient-to-r from-navy/95 via-navy/60 via-40% to-transparent to-70% lg:block" />
-        <div className="hero-words wrap relative py-8 sm:py-12 lg:pb-16">
-          <h1 className="display max-w-[15ch]">Calm Rest, a quiet guesthouse in Midigama</h1>
-          <p className="mt-4 max-w-[28rem] text-xl text-white">Simple rooms among the palms on Sri Lanka’s south coast, a short walk from the sea.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <BookButton placement="home_hero" />
-            <Link to="/#rooms" className="btn border border-white/70 hover:bg-white hover:text-navy">See the rooms</Link>
+        <div className="hero-panel relative -mt-8 rounded-t-[2rem] bg-cream lg:mt-0 lg:rounded-none lg:bg-transparent">
+          <div className="hero-words wrap relative pb-7 pt-8 sm:pb-12 sm:pt-10 lg:pb-16 lg:pt-12">
+            <h1 className="display max-w-[15ch] max-[359px]:text-[2.2rem]">Calm Rest, a quiet guesthouse in Midigama</h1>
+            <p className="mt-3 max-w-[28rem] text-stone-650 sm:text-xl lg:mt-4 lg:text-white">Simple rooms among the palms on Sri Lanka’s south coast, a short walk from the sea.</p>
+            <div className="mt-6 flex flex-wrap gap-3 max-sm:[&>a]:grow max-sm:[&>a]:px-2.5 max-sm:[&>a]:text-base lg:mt-7">
+              <BookButton placement="home_hero" />
+              <Link to="/#rooms" className="btn border border-navy/40 hover:border-navy lg:border-white/70 lg:hover:bg-white lg:hover:text-navy">See the rooms</Link>
+            </div>
           </div>
         </div>
+        <Link to="/#reviews" className="hero-score absolute right-4 top-4 flex min-h-11 items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-base leading-tight shadow-lg shadow-navy/20 sm:right-8 lg:hidden">
+          <span className="grid h-9 min-w-9 place-items-center rounded-full bg-gold px-1.5 font-semibold tabular-nums">{bookingScore.overall}</span>on Booking.com
+        </Link>
       </section>
 
-      <ul className="wrap grid gap-x-8 gap-y-5 pt-10 sm:grid-cols-2 lg:grid-cols-4">
-        {highlights.map(({ Icon, text }) => <li key={text} className="flex items-center gap-3 font-semibold"><Icon size={24} strokeWidth={1.75} className="shrink-0 text-gold-deep" aria-hidden="true" />{text}</li>)}
-      </ul>
+      <div className="border-t border-sand bg-cream lg:border-0 lg:bg-white">
+        <ul className="wrap grid grid-cols-2 gap-x-5 gap-y-5 py-7 lg:grid-cols-4 lg:gap-x-8 lg:pb-0 lg:pt-10">
+          {highlights.map(({ Icon, text }) => <li key={text} className="flex items-start gap-3 text-base font-semibold leading-snug lg:items-center lg:text-[1.1875rem]"><Icon size={24} strokeWidth={1.75} className="shrink-0 text-gold-deep" aria-hidden="true" />{text}</li>)}
+        </ul>
+      </div>
 
       <section id="rooms" ref={roomsRef} className="wrap pb-20 pt-14 sm:pb-28 sm:pt-20">
         <h2 className="title mb-10">Rooms</h2>
